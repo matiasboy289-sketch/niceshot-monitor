@@ -480,7 +480,60 @@ nav.nav,header.nav,body>nav{background:rgba(8,10,14,.91)!important;border-bottom
 @keyframes glassWave{to{transform:scaleY(.45);opacity:.45}}
 @media(prefers-reduced-motion:reduce){#servidores .glass-wave i{animation:none}}
 @media(max-width:760px){#servidores .cards{grid-template-columns:1fr}#servidores .stat{min-height:80px;padding:10px!important}#servidores .panel-body{padding:16px}}
-</style></head><body>
+</style><style id="ns-last-stand-home">
+:root{--ns-ivory:#f4efe5;--ns-ember:#e58d65;--ns-ice:#a9dce1;--ns-line:#e9e5dc38}
+.shell{max-width:1440px;width:100%;padding-inline:clamp(20px,4vw,64px)}
+.nav{background:#0a1015d9;backdrop-filter:blur(18px);border-bottom-color:var(--ns-line)}
+.nav a{transition:color .2s}.nav a:hover{color:var(--ns-ember)}
+.hero.ns-cinematic{min-height:clamp(580px,88svh,1000px)}
+.ns-cinematic .ns-content{max-width:none}
+.ns-cinematic .ns-stage{background:linear-gradient(90deg,#080c10e0, #080c1066 50%,transparent 90%);mask-image:linear-gradient(transparent,#000 12%,#000 80%,transparent)}
+.ns-cinematic h1{font-size:clamp(70px,15vw,210px);letter-spacing:-.075em}
+.ns-cinematic h1>span{font-weight:900}
+.ns-cinematic .ns-chapter{letter-spacing:.32em}
+.ns-cinematic .ns-caption{font-size:10px;letter-spacing:.22em}
+.ns-cinematic .ns-content:after{content:"L4D2  /  CHILE";position:absolute;right:0;bottom:44px;writing-mode:vertical-rl;letter-spacing:.35em;font-size:10px;color:#ffffff88}
+.section.shell{position:relative;padding-block:clamp(65px,9vw,130px);scroll-margin-top:80px}
+.section.shell:before{content:"";position:absolute;top:0;left:clamp(20px,4vw,64px);right:clamp(20px,4vw,64px);height:1px;background:linear-gradient(90deg,var(--ns-ember),#ffffff30 22%,transparent)}
+.section-tag{letter-spacing:.24em;color:var(--ns-ice);font-size:11px}
+.section-head{gap:28px;margin-bottom:30px}
+.section-head h2{font-size:clamp(32px,4.5vw,64px);letter-spacing:-.055em;line-height:1.05;color:var(--ns-ivory)}
+.section-head h2 span{color:#aebbc0}
+.section-desc{font-size:14px;line-height:1.65;max-width:360px;color:#d0d4d6}
+#servidores.shell{max-width:1440px;width:100%}
+#servidores .panel{background:linear-gradient(145deg,#abc5d32a,#101a23d9 55%,#161d26a0)!important}
+#servidores .cover{height:clamp(240px,32vw,450px)}
+#servidores .glass-wave i{background:linear-gradient(#d6e9e9,#6f9da744)}
+#comunidad .feature-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:18px;perspective:1200px}
+#comunidad .feature{min-height:230px;padding:30px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:linear-gradient(145deg,#c2dce126,#10171ee8);border:1px solid var(--ns-line);border-radius:5px 28px 5px 5px}
+#comunidad .feature:before{content:"";position:absolute;top:24px;right:24px;width:65px;height:65px;border:1px solid #b8dfe45c;border-radius:50%;box-shadow:0 0 0 12px #b8dfe409,0 0 0 24px #b8dfe405}
+#comunidad .feature h3{font-size:25px;margin:18px 0 8px}
+#ecosistema .eco-card{border-color:var(--ns-line);background:linear-gradient(135deg,#afc7d024,#111820e8);border-radius:18px}
+#ecosistema .eco-art{background:radial-gradient(ellipse at 50% 50%,#9dd5e126,transparent 65%)}
+#mapas-custom .custom-preview-grid{gap:18px}
+#mapas-custom .custom-preview-card{min-height:300px;position:relative;overflow:hidden;border-radius:8px 26px 8px 8px;border-color:var(--ns-line);background:#101820}
+#mapas-custom .custom-preview-card img{width:100%;height:100%;min-height:300px;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+#mapas-custom .custom-preview-info{position:absolute;inset:auto 0 0;padding:30px 22px 20px;background:linear-gradient(transparent,#080d12f5)}
+#mapas-custom .custom-preview-info strong{font-size:25px}
+#mapas-custom .custom-preview-card:hover img{transform:scale(1.07)}
+#faq .faq-home-grid{gap:16px}
+#faq .faq-home-card{min-height:210px;padding:25px;border:1px solid var(--ns-line);border-radius:18px;background:linear-gradient(135deg,#c7dbe020,#10171edb)}
+#faq .faq-home-icon{font-size:28px}#faq .faq-home-card strong{font-size:21px}
+#administracion .admin-contact,#vips .admin-contact{position:relative;overflow:hidden;padding:24px;border-radius:20px;border:1px solid #e5c2ae55;background:linear-gradient(145deg,#a3654a2e,#111820e8)}
+#administracion .admin-avatar,#vips .admin-avatar{border-radius:14px;box-shadow:0 8px 25px #0007}
+#administracion .admin-info h3,#vips .admin-info h3{font-size:20px}
+#vips .admin-contact{border-color:#d5b67566;background:linear-gradient(145deg,#b18b3b30,#19160fe8)}
+#vips .section-head h2 span{color:#e9c47c}
+#vips .section-tag{color:#e9c47c}
+.section .btn.primary{border-radius:7px}
+.ns-home-sheen{position:relative;isolation:isolate;transition:transform .35s ease,box-shadow .35s ease}
+.ns-home-sheen:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at var(--hx,50%) var(--hy,0%),#ffffff19,transparent 55%);z-index:2}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.ns-home-sheen:hover{transform:perspective(1100px) translateY(-5px) rotateX(var(--hrx,0deg)) rotateY(var(--hry,0deg));box-shadow:0 20px 45px #0007}}
+@media(prefers-reduced-motion:no-preference){.ns-home-enter{animation:nsHomeEnter .85s cubic-bezier(.2,.7,.2,1) both}@keyframes nsHomeEnter{from{opacity:.35;translate:0 22px}to{opacity:1;translate:0 0}}}
+@media(max-width:800px){#comunidad .feature-grid{grid-template-columns:1fr}.section-head{gap:12px}.ns-cinematic .ns-content:after{display:none}.section.shell{padding-block:55px}#mapas-custom .custom-preview-card{min-height:220px}#mapas-custom .custom-preview-card img{min-height:220px}}
+@media(max-width:600px){.ns-cinematic h1{font-size:clamp(54px,15vw,95px)}.section-head h2{font-size:32px}}
+</style>
+</head><body>
 <video class="hero-video" id="backgroundVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/media/nicesv-intro-con-sonido.mp4" type="video/mp4"></video><div class="video-audio-controls" role="group" aria-label="Volumen de la música del video"><button type="button" id="videoMute" aria-label="Activar sonido del video" title="Activar sonido">🔇 Activar sonido</button><button type="button" id="videoVolDown" aria-label="Bajar volumen" title="Bajar volumen">−</button><input type="range" id="videoVolume" min="0" max="100" value="35" step="5" aria-label="Volumen del video"><button type="button" id="videoVolUp" aria-label="Subir volumen" title="Subir volumen">+</button><span id="videoVolumeLabel" aria-live="polite">35%</span></div><div class="video-backdrop" aria-hidden="true"></div>
 <div class="contours" aria-hidden="true"><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves"></g></svg><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves2"></g></svg></div><div class="redglow"></div><div class="grain"></div>
 <nav class="nav"><div class="shell nav-inner"><a class="logo" href="#">NICE <b>SV</b></a><div class="navlinks"><a href="#servidores">Servidores</a><a href="#comunidad">Comunidad</a><a href="#ecosistema">Ecosistema</a><a href="/custom-maps.html">Mapas Custom</a><a href="/galeria.html">Galería</a><a href="/bans.html">Baneos</a><a href="/faq.html">FAQ</a><a class="nav-vip-link" href="/vip.html">Rango VIP</a><a href="#administracion">Administración</a><a href="https://steamcommunity.com/groups/niceshotl4d2" target="_blank" rel="noopener noreferrer">Grupo de Steam</a></div><div class="navstatus checking" id="navstatus"><i class="light" id="light"></i><span id="topstatus">CONSULTANDO</span></div></div></nav>
@@ -625,4 +678,5 @@ if(matchMedia('(pointer:fine)').matches){h.addEventListener('pointermove',e=>{co
 const c=h.querySelector('canvas'),ctx=c.getContext('2d');if(!ctx)return;let w=0,hh=0,raf=0,visible=false,last=0;const dots=Array.from({length:48},()=>({x:Math.random(),y:Math.random(),r:.4+Math.random()*1.4,v:.008+Math.random()*.018,a:.15+Math.random()*.5}));function size(){w=h.clientWidth;hh=h.clientHeight;const d=Math.min(devicePixelRatio||1,1.5);c.width=Math.round(w*d);c.height=Math.round(hh*d);ctx.setTransform(d,0,0,d,0,0)}size();window.addEventListener('resize',size,{passive:true});function draw(t){raf=0;if(!visible||document.hidden)return;const dt=last?Math.min((t-last)/1000,.05):0;last=t;ctx.clearRect(0,0,w,hh);for(const p of dots){p.y=(p.y+1-p.v*dt)%1;ctx.fillStyle='rgba(235,245,255,'+p.a+')';ctx.beginPath();ctx.arc(p.x*w,p.y*hh,p.r,0,Math.PI*2);ctx.fill()}raf=requestAnimationFrame(draw)}function sync(){if(visible&&!document.hidden&&!raf){last=0;raf=requestAnimationFrame(draw)}else if((!visible||document.hidden)&&raf){cancelAnimationFrame(raf);raf=0}}if('IntersectionObserver'in window){new IntersectionObserver(e=>{visible=e[0].isIntersecting;sync()}).observe(h)}else{visible=true;sync()}document.addEventListener('visibilitychange',sync)})();
 </script>
 <script id="ns-glass-motion">(()=>{if(!matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches)return;document.querySelectorAll('#servidores .panel').forEach(p=>{p.addEventListener('pointermove',e=>{const r=p.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));p.style.setProperty('--gx',x*100+'%');p.style.setProperty('--gy',y*100+'%');p.style.setProperty('--grx',((.5-y)*4)+'deg');p.style.setProperty('--gry',((x-.5)*4)+'deg')},{passive:true});p.addEventListener('pointerleave',()=>{p.style.removeProperty('--grx');p.style.removeProperty('--gry');p.style.removeProperty('--gx');p.style.removeProperty('--gy')})})})();</script>
+<script id="ns-last-stand-motion">(()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced)return;const cards=document.querySelectorAll('#comunidad .feature,#ecosistema .eco-card,#mapas-custom .custom-preview-card,#faq .faq-home-card,#administracion .admin-contact,#vips .admin-contact');const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;cards.forEach(c=>{c.classList.add('ns-home-sheen');if(!fine)return;c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));c.style.setProperty('--hx',x*100+'%');c.style.setProperty('--hy',y*100+'%');c.style.setProperty('--hrx',((.5-y)*5)+'deg');c.style.setProperty('--hry',((x-.5)*5)+'deg')},{passive:true});c.addEventListener('pointerleave',()=>['--hx','--hy','--hrx','--hry'].forEach(k=>c.style.removeProperty(k)))});if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('ns-home-enter');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.section-head,#servidores .cards,#comunidad .feature-grid,#mapas-custom .custom-preview-grid,#faq .faq-home-grid,#administracion .admin-profiles,#vips .admin-profiles').forEach(e=>io.observe(e))}})();</script>
 </body></html>
