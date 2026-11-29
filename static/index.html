@@ -414,6 +414,30 @@ nav.nav,header.nav,body>nav{background:rgba(8,10,14,.91)!important;border-bottom
 .ns-cinematic .ns-dust{opacity:.9}
 @media(max-width:600px){.hero.ns-cinematic{min-height:70svh}.ns-cinematic h1{font-size:clamp(54px,16vw,100px)}.ns-cinematic .eyebrow{font-size:8px;gap:6px}.ns-cinematic .survival-edition{letter-spacing:.18em;gap:8px}}
 </style>
+<style id="ns-immersive-glass">
+#servidores{position:relative;isolation:isolate;padding-block:clamp(55px,8vw,110px)}
+#servidores:before{content:"";position:absolute;inset:0 -5%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 18% 45%,#e4512929,transparent 52%),radial-gradient(ellipse at 85% 55%,#79c9e823,transparent 55%);filter:blur(45px)}
+#servidores .section-head h2{font-size:clamp(30px,5vw,66px);letter-spacing:-.055em}
+#servidores .cards{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:24px;align-items:start;perspective:1500px}
+#servidores .panel{position:relative;min-width:0;background:linear-gradient(135deg,rgba(77,88,99,.30),rgba(12,17,24,.68) 45%,rgba(35,27,28,.52))!important;border:1px solid #d7eaff55!important;border-radius:22px!important;backdrop-filter:blur(16px) saturate(135%);box-shadow:0 25px 65px #0008,0 2px 0 #ffffff35 inset,0 -1px 0 #ffffff15 inset!important;overflow:hidden}
+#servidores .panel:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at var(--gx,25%) var(--gy,0%),#ffffff20,transparent 48%);z-index:5}
+#servidores .cover{height:clamp(210px,29vw,400px);margin:9px;border-radius:15px;overflow:hidden;border:1px solid #ffffff30}
+#servidores .map-overlay{padding:24px;background:linear-gradient(transparent,#080b12e8)!important}
+#servidores #mapTitle{font-size:clamp(23px,3.3vw,44px);line-height:1.05;letter-spacing:-.045em}
+#servidores .panel-body{padding:clamp(16px,2.4vw,30px)}
+#servidores .stats{gap:10px}
+#servidores .stat{min-width:0;background:linear-gradient(145deg,#ffffff18,#ffffff04)!important;border:1px solid #ffffff30!important;border-radius:12px!important;padding:14px 10px;box-shadow:0 8px 18px #0003,inset 0 1px 0 #ffffff18}
+#servidores .stat strong{font-size:clamp(13px,1.8vw,24px);overflow-wrap:anywhere}
+#servidores .progress{height:5px;background:#ffffff18;border-radius:20px;overflow:hidden}
+#servidores #fill{background:linear-gradient(90deg,#e46b42,#ffe0b0)!important;box-shadow:0 0 16px #ff9166;transition:width .6s ease}
+#servidores .btn{border-radius:9px;padding:13px 18px}
+#servidores .btn.primary{background:linear-gradient(125deg,#fff1df,#e9a779)!important;color:#241510!important;border:1px solid #ffdfb8!important;box-shadow:0 8px 25px #ff9b5040}
+#servidores .player-panel{margin-top:24px}
+#servidores .player-details summary{padding:20px 16px;background:#ffffff09}
+#servidores .player{padding:12px 8px;border-bottom:1px solid #ffffff18}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){#servidores .panel{transform:rotateX(var(--grx,0deg)) rotateY(var(--gry,0deg));transition:transform .25s ease,box-shadow .3s}#servidores .panel:hover{box-shadow:0 32px 80px #000a,0 0 35px #f3b18a19,inset 0 1px 0 #ffffff55!important}}
+@media(max-width:760px){#servidores .cards{grid-template-columns:1fr;gap:16px}#servidores .player-panel{margin-top:0}#servidores .cover{height:230px}}
+</style>
 </head><body>
 <video class="hero-video" id="backgroundVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/media/nicesv-intro-con-sonido.mp4" type="video/mp4"></video><div class="video-audio-controls" role="group" aria-label="Volumen de la música del video"><button type="button" id="videoMute" aria-label="Activar sonido del video" title="Activar sonido">🔇 Activar sonido</button><button type="button" id="videoVolDown" aria-label="Bajar volumen" title="Bajar volumen">−</button><input type="range" id="videoVolume" min="0" max="100" value="35" step="5" aria-label="Volumen del video"><button type="button" id="videoVolUp" aria-label="Subir volumen" title="Subir volumen">+</button><span id="videoVolumeLabel" aria-live="polite">35%</span></div><div class="video-backdrop" aria-hidden="true"></div>
 <div class="contours" aria-hidden="true"><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves"></g></svg><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves2"></g></svg></div><div class="redglow"></div><div class="grain"></div>
@@ -558,4 +582,5 @@ const names={c1:'Dead Center',c2:'Dark Carnival',c3:'Swamp Fever',c4:'Hard Rain'
 if(matchMedia('(pointer:fine)').matches){h.addEventListener('pointermove',e=>{const b=h.getBoundingClientRect();h.style.setProperty('--ry',((e.clientX-b.left)/b.width-.5)*12+'deg');h.style.setProperty('--rx',(.5-(e.clientY-b.top)/b.height)*8+'deg')});h.addEventListener('pointerleave',()=>{h.style.setProperty('--rx','0deg');h.style.setProperty('--ry','0deg')})}
 const c=h.querySelector('canvas'),ctx=c.getContext('2d');if(!ctx)return;let w=0,hh=0,raf=0,visible=false,last=0;const dots=Array.from({length:48},()=>({x:Math.random(),y:Math.random(),r:.4+Math.random()*1.4,v:.008+Math.random()*.018,a:.15+Math.random()*.5}));function size(){w=h.clientWidth;hh=h.clientHeight;const d=Math.min(devicePixelRatio||1,1.5);c.width=Math.round(w*d);c.height=Math.round(hh*d);ctx.setTransform(d,0,0,d,0,0)}size();window.addEventListener('resize',size,{passive:true});function draw(t){raf=0;if(!visible||document.hidden)return;const dt=last?Math.min((t-last)/1000,.05):0;last=t;ctx.clearRect(0,0,w,hh);for(const p of dots){p.y=(p.y+1-p.v*dt)%1;ctx.fillStyle='rgba(235,245,255,'+p.a+')';ctx.beginPath();ctx.arc(p.x*w,p.y*hh,p.r,0,Math.PI*2);ctx.fill()}raf=requestAnimationFrame(draw)}function sync(){if(visible&&!document.hidden&&!raf){last=0;raf=requestAnimationFrame(draw)}else if((!visible||document.hidden)&&raf){cancelAnimationFrame(raf);raf=0}}if('IntersectionObserver'in window){new IntersectionObserver(e=>{visible=e[0].isIntersecting;sync()}).observe(h)}else{visible=true;sync()}document.addEventListener('visibilitychange',sync)})();
 </script>
+<script id="ns-glass-motion">(()=>{if(!matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches)return;document.querySelectorAll('#servidores .panel').forEach(p=>{p.addEventListener('pointermove',e=>{const r=p.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));p.style.setProperty('--gx',x*100+'%');p.style.setProperty('--gy',y*100+'%');p.style.setProperty('--grx',((.5-y)*4)+'deg');p.style.setProperty('--gry',((x-.5)*4)+'deg')},{passive:true});p.addEventListener('pointerleave',()=>{p.style.removeProperty('--grx');p.style.removeProperty('--gry');p.style.removeProperty('--gx');p.style.removeProperty('--gy')})})})();</script>
 </body></html>
