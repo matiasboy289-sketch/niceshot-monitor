@@ -558,6 +558,30 @@ nav.nav,header.nav,body>nav{background:rgba(8,10,14,.91)!important;border-bottom
 .ns-command-center .ns-home-sheen:hover{transform:none;box-shadow:inset 0 0 35px #a9dce118}
 @media(max-width:850px){.ns-command-center #servidores .cards{grid-template-columns:1fr}.ns-command-center #ecosistema .ecosystem{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.ns-command-center #comunidad .feature-grid{grid-template-columns:1fr}.ns-command-center #comunidad .feature+.feature{border-left:0;border-top:1px solid #a9dce133}.ns-command-label{letter-spacing:.06em}.ns-command-center #ecosistema .ecosystem{grid-template-columns:1fr}}
+</style><style id="ns-graphite-refinement">
+:root{--ns-ivory:#f1ece4;--ns-ember:#c78c62;--ns-ice:#c7b7a5;--ns-line:#b8a99a35}
+.hero.ns-cinematic{min-height:clamp(520px,76svh,850px);margin-bottom:0!important}
+.ns-cinematic .ns-content{width:100%;max-width:100%;padding-inline:0}
+.ns-cinematic h1{display:flex!important;align-items:baseline;justify-content:flex-start;gap:.045em;flex-wrap:nowrap;line-height:.94!important;color:#eee8de!important;text-shadow:0 5px 20px #0008}
+.ns-cinematic h1>span{display:inline-block!important;margin:0!important;color:inherit!important}
+.ns-cinematic .ns-period{color:#c78c62!important}
+.ns-cinematic .ns-hero-actions{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap}
+.ns-cinematic .ns-hero-actions>a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;margin:0!important;border-radius:6px!important}
+.ns-cinematic .hero-btn{background:linear-gradient(120deg,#dfbd98,#a87955)!important;color:#17130f!important;border:1px solid #e0c4a6!important}
+.ns-command-center{margin-top:0!important;background:linear-gradient(145deg,#292a2be8,#141719f5 52%,#252626ed);border-color:#b5a99a50}
+.ns-command-label,.ns-command-center .section-tag{color:#c8b39b}
+.ns-command-center #ecosistema .ecosystem{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:1fr;gap:1px!important;align-items:stretch!important;justify-items:stretch!important;background:#8e817050!important;border-color:#a99a8855}
+.ns-command-center #ecosistema .eco-card,.ns-command-center #ecosistema .eco-card.eco-wide{grid-column:auto!important;grid-row:auto!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;flex:none!important;margin:0!important;transform:none!important;display:flex!important;flex-direction:column;align-self:stretch!important;border:0!important;border-radius:0!important;background:linear-gradient(150deg,#353636,#1a1d20 70%)!important;box-shadow:none!important}
+.ns-command-center #ecosistema .eco-art{width:100%!important;height:110px!important;flex:0 0 110px;background:radial-gradient(ellipse at 50% 40%,#c4b29b20,transparent 75%)!important;color:#c7b7a5}
+.ns-command-center #ecosistema .eco-content{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:18px!important}
+.ns-command-center #ecosistema .eco-content a{margin-top:auto;padding-top:12px}
+.ns-command-center #ecosistema .eco-tag{color:#d7c1a8;border-color:#b8a38b55;background:#b8a38b0d}
+.ns-command-center #comunidad .feature,.ns-command-center #servidores .panel{background:linear-gradient(145deg,#383838b0,#191c1fe8)!important;border-color:#a99a8855!important}
+.ns-command-center #servidores .stat{background:linear-gradient(145deg,#ffffff0e,#11141670)!important}
+.ns-command-center #servidores .stat:before{background:#c8aa8a;box-shadow:0 0 12px #c8aa8a55}
+.ns-command-center #servidores .buttons .primary{background:linear-gradient(120deg,#dfbd98,#a87955)!important;color:#17130f!important}
+@media(max-width:850px){.ns-command-center #ecosistema .ecosystem{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:540px){.ns-command-center #ecosistema .ecosystem{grid-template-columns:1fr!important}.ns-cinematic .ns-hero-actions>a{min-height:44px;padding:10px 14px}}
 </style></head><body>
 <video class="hero-video" id="backgroundVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/media/nicesv-intro-con-sonido.mp4" type="video/mp4"></video><div class="video-audio-controls" role="group" aria-label="Volumen de la música del video"><button type="button" id="videoMute" aria-label="Activar sonido del video" title="Activar sonido">🔇 Activar sonido</button><button type="button" id="videoVolDown" aria-label="Bajar volumen" title="Bajar volumen">−</button><input type="range" id="videoVolume" min="0" max="100" value="35" step="5" aria-label="Volumen del video"><button type="button" id="videoVolUp" aria-label="Subir volumen" title="Subir volumen">+</button><span id="videoVolumeLabel" aria-live="polite">35%</span></div><div class="video-backdrop" aria-hidden="true"></div>
 <div class="contours" aria-hidden="true"><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves"></g></svg><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves2"></g></svg></div><div class="redglow"></div><div class="grain"></div>
