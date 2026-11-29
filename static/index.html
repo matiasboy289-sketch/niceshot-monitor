@@ -398,6 +398,22 @@ nav.nav,header.nav,body>nav{background:rgba(8,10,14,.91)!important;border-bottom
 @media(max-width:600px){.ns-cinematic h1{font-size:clamp(58px,16vw,96px)}.ns-cinematic .survival-edition{letter-spacing:.24em}.ns-cinematic .eyebrow{letter-spacing:.12em}}
 @media(prefers-reduced-motion:reduce){.ns-cinematic .ns-stage:before,.ns-cinematic .ns-stage:after{animation:none}}
 </style>
+<style id="ns-survival-premium">
+.hero.ns-cinematic{overflow:visible!important;min-height:clamp(620px,88vh,950px)}
+.ns-cinematic .ns-stage{left:50%;width:100vw;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 54%,#9c211e35,transparent 52%);mask-image:linear-gradient(transparent,#000 18%,#000 72%,transparent)}
+.ns-cinematic .ns-stage:before,.ns-cinematic .ns-stage:after{background:radial-gradient(ellipse at 38% 70%,#bcb8ae20,transparent 42%),radial-gradient(ellipse at 65% 62%,#a52b2325,transparent 45%)}
+.ns-cinematic h1{font-size:clamp(85px,16vw,220px);gap:.12em;letter-spacing:-.045em;position:relative}
+.ns-cinematic h1 span,.ns-cinematic h1 span:last-child{background:repeating-linear-gradient(115deg,transparent 0 21px,#14141445 22px 23px,transparent 24px 41px),linear-gradient(115deg,#8d8b82 0%,#f9f5e8 30%,#aaa69b 52%,#e8e1d2 70%,#77746d 100%)!important;background-clip:text!important;-webkit-background-clip:text!important;filter:drop-shadow(0 3px 0 #6c6259) drop-shadow(0 8px 0 #302925) drop-shadow(0 20px 22px #000)!important}
+.ns-cinematic .eyebrow{display:flex;align-items:center;gap:14px;font-size:11px}
+.ns-cinematic .eyebrow:before,.ns-cinematic .eyebrow:after{content:"";width:clamp(20px,5vw,90px);height:1px;background:linear-gradient(90deg,transparent,#d86c54)}
+.ns-cinematic .eyebrow:after{transform:rotate(180deg)}
+.ns-cinematic .survival-edition{display:flex;align-items:center;gap:18px;font-size:clamp(14px,2.1vw,26px);letter-spacing:.38em}
+.ns-cinematic .survival-edition:before,.ns-cinematic .survival-edition:after{content:"";width:36px;height:3px;background:#c94c38;transform:skewX(-35deg)}
+.ns-cinematic .hero-btn{padding:18px 34px;letter-spacing:.13em;clip-path:polygon(0 0,95% 0,100% 25%,100% 100%,5% 100%,0 75%);background:linear-gradient(110deg,#781e1b,#b83c2d)!important}
+.ns-cinematic .ns-caption{border-top:0;opacity:.75}
+.ns-cinematic .ns-dust{opacity:.9}
+@media(max-width:600px){.hero.ns-cinematic{min-height:70svh}.ns-cinematic h1{font-size:clamp(54px,16vw,100px)}.ns-cinematic .eyebrow{font-size:8px;gap:6px}.ns-cinematic .survival-edition{letter-spacing:.18em;gap:8px}}
+</style>
 </head><body>
 <video class="hero-video" id="backgroundVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/media/nicesv-intro-con-sonido.mp4" type="video/mp4"></video><div class="video-audio-controls" role="group" aria-label="Volumen de la música del video"><button type="button" id="videoMute" aria-label="Activar sonido del video" title="Activar sonido">🔇 Activar sonido</button><button type="button" id="videoVolDown" aria-label="Bajar volumen" title="Bajar volumen">−</button><input type="range" id="videoVolume" min="0" max="100" value="35" step="5" aria-label="Volumen del video"><button type="button" id="videoVolUp" aria-label="Subir volumen" title="Subir volumen">+</button><span id="videoVolumeLabel" aria-live="polite">35%</span></div><div class="video-backdrop" aria-hidden="true"></div>
 <div class="contours" aria-hidden="true"><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves"></g></svg><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves2"></g></svg></div><div class="redglow"></div><div class="grain"></div>
