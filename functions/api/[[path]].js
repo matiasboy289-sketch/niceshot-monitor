@@ -2,7 +2,7 @@
 // Environment variable in Pages: NICESV_API_ORIGIN = https://niceshot-api.matiasboy289.workers.dev
 // Uses a fixed allowlisted origin to avoid an open proxy.
 const FALLBACK_ORIGIN = "https://niceshot-api.matiasboy289.workers.dev";
-const NEW_STEAM = {ice:"Ice403978",rain:"Ra1nnx",founder2:"76561199036217593",vip1:"_desvergonzadaintergalactica",vip3:"eeniemeenieminymo",vip5:"SameNumberSameHood",vip2:"Chinitaa_14",cherryadmin:"76561199140737268",sharedvip:"76561199802141611",cherryadmin2:"76561199833351824"};
+const NEW_STEAM = {cherryadmin3:"76561198854582534",ice:"Ice403978",rain:"Ra1nnx",founder2:"76561199036217593",vip1:"_desvergonzadaintergalactica",vip3:"eeniemeenieminymo",vip5:"SameNumberSameHood",vip2:"Chinitaa_14",cherryadmin:"76561199140737268",sharedvip:"76561199802141611",cherryadmin2:"76561199833351824"};
 function cleanAvatar(value){
   try{
     const u=new URL(String(value||"").trim().replace(/<!\[CDATA\[|\]\]>/g,"").trim().replace(/&amp;/g,"&"));
@@ -51,13 +51,13 @@ export async function onRequest(context) {
   }
   if(context.request.method==="GET" && from.pathname.startsWith("/api/steam-avatar/")){
     const key=from.pathname.split("/").pop();
-    if(Object.hasOwn(NEW_STEAM,key)&&["vip2","cherryadmin","sharedvip","cherryadmin2"].includes(key)){const r=await newSteamProfile(NEW_STEAM[key],context);const p=await r.json();if(p.avatar)return Response.redirect(p.avatar,302);if(["vip2","cherryadmin","sharedvip","cherryadmin2"].includes(key))return new Response(null,{status:404});}
+    if(Object.hasOwn(NEW_STEAM,key)&&["vip2","cherryadmin","sharedvip","cherryadmin2","cherryadmin3"].includes(key)){const r=await newSteamProfile(NEW_STEAM[key],context);const p=await r.json();if(p.avatar)return Response.redirect(p.avatar,302);if(["vip2","cherryadmin","sharedvip","cherryadmin2","cherryadmin3"].includes(key))return new Response(null,{status:404});}
   }
   if(context.request.method==="GET" && from.pathname==="/api/steam-profile"){
     const key=from.searchParams.get("user");
-    if(Object.hasOwn(NEW_STEAM,key)&&["vip2","cherryadmin","sharedvip","cherryadmin2"].includes(key)){
+    if(Object.hasOwn(NEW_STEAM,key)&&["vip2","cherryadmin","sharedvip","cherryadmin2","cherryadmin3"].includes(key)){
       const r=await newSteamProfile(NEW_STEAM[key],context);const p=await r.clone().json();
-      if(p.avatar||["vip2","cherryadmin","sharedvip","cherryadmin2"].includes(key))return r;
+      if(p.avatar||["vip2","cherryadmin","sharedvip","cherryadmin2","cherryadmin3"].includes(key))return r;
     }
   }
   const target = new URL(from.pathname + from.search, origin);
