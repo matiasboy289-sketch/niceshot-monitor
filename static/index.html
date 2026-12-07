@@ -827,7 +827,7 @@ function savedProfile(key){
 function showName(key,name){
  const node=document.getElementById('steamName-'+key);
  if(!node||!name)return;
- const clean=String(name).replace(/^Steam Community\s*::\s*/i,'').replace(/\s*::\s*Steam Community$/i,'').trim();
+ const clean=String(name).trim().replace(/^<!\[CDATA\[|\]\]>$/g,'').trim().replace(/^Steam Community\s*::\s*/i,'').replace(/\s*::\s*Steam Community$/i,'').trim();
  if(clean&&clean.toLowerCase()!=='steam community'&&!/^steam\s+\d{12,}$/.test(clean.toLowerCase())){node.textContent=clean;node.title=clean}
 }
 function showAvatar(key,url){
