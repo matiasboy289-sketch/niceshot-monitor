@@ -6,7 +6,7 @@ const NEW_STEAM = {cherryadmin:"76561199140737268",sharedvip:"76561199802141611"
 async function newSteamProfile(id, context) {
   const url = "https://steamcommunity.com/profiles/" + id + "/";
   const cache = caches.default;
-  const key = new Request(new URL("/api/steam-cache/" + id, context.request.url));
+  const key = new Request(new URL("/api/steam-cache-v2/" + id, context.request.url));
   const cached = await cache.match(key);
   if (cached) return cached;
   let name = null, avatar = null;
@@ -14,8 +14,9 @@ async function newSteamProfile(id, context) {
     const r = await fetch(url+"?xml=1",{signal:AbortSignal.timeout(8000)});
     if(r.ok){
       const xml=await r.text();
-      const read=tag=>{const m=xml.match(new RegExp("<"+tag+">([\\s\\S]*?)</"+tag+">","i"));return m?m[1].replace(/^<!\\[CDATA\\[|\\]\\]>$/g,"").trim():null};
+      const read=tag=>{const m=xml.match(new RegExp("<"+tag+">([\\s\\S]*?)</"+tag+">","i"));return m?m[1].trim().replace(/^<!\\[CDATA\\[|\\]\\]>$/g,"").trim():null};
       name=read("steamID");avatar=read("avatarFull");
+      if(avatar && !avatar.startsWith("https://"))avatar=null;
     }
   } catch {}
   if(!name||!avatar)try{
