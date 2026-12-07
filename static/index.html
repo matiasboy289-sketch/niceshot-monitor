@@ -819,7 +819,7 @@ html body #servidores .cherry-grid .nv-icon{filter:drop-shadow(0 0 6px #ef647b66
 </main><footer class="shell footer"><span>© 2026 NICE SV · LEFT 4 DEAD 2 COMMUNITY</span><span>DESARROLLADO PARA LA COMUNIDAD</span></footer>
 <script>
 (function(){
-const keys=['ice','rain','founder2','vip1','vip2','vip3','vip5','cherryadmin','cherrysolar','sharedvip','cherryvip'];
+const keys=['ice','rain','founder2','vip1','vip2','vip3','vip5','cherryadmin','cherrysolar','sharedvip','cherryvip','cherryadmin2'];
 const fallbackNames={ice:'Nice Shot?.',rain:'ldk. ☆',founder2:'Jizum',vip1:'_desvergonzadaintergalactica',vip2:'Chinita_che',vip3:'eeniemeenieminymo',vip4:'Perfil de Steam',vip5:'SameNumberSameHood'};
 function savedProfile(key){
  try{return JSON.parse(localStorage.getItem('nicesv-steam-profile-'+key)||'null')||{}}catch(e){return {}}
@@ -853,11 +853,13 @@ for(const key of keys){
  if(saved.avatar)showAvatar(key,saved.avatar);
 }
 async function updateSteamProfiles(){
+ const requests=new Map();
  await Promise.all(keys.map(async key=>{
   try{
-   const response=await fetch('/api/steam-profile?user='+({cherrysolar:'vip1',cherryvip:'sharedvip'}[key]||key),{cache:'no-store',signal:AbortSignal.timeout(18000)});
-   if(!response.ok)return;
-   const profile=await response.json();
+   const source=({cherrysolar:'vip1',cherryvip:'sharedvip'}[key]||key);
+   if(!requests.has(source))requests.set(source,fetch('/api/steam-profile?user='+source,{cache:'no-store',signal:AbortSignal.timeout(18000)}).then(r=>r.ok?r.json():null));
+   const profile=await requests.get(source);
+   if(!profile)return;
    const old=savedProfile(key);
    const name=profile.name&&profile.name.trim()?profile.name:old.name;
    const avatar=profile.avatar||old.avatar;
