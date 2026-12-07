@@ -3,10 +3,17 @@
 // Uses a fixed allowlisted origin to avoid an open proxy.
 const FALLBACK_ORIGIN = "https://niceshot-api.matiasboy289.workers.dev";
 const NEW_STEAM = {vip2:"Chinitaa_14",cherryadmin:"76561199140737268",sharedvip:"76561199802141611",cherryadmin2:"76561199833351824"};
+function cleanAvatar(value){
+  try{
+    const u=new URL(String(value||"").trim().replace(/&amp;/g,"&"));
+    if(u.protocol==="http:")u.protocol="https:";
+    return u.protocol==="https:" && /(^|\.)(steamstatic\.com|steamusercontent\.com|steamcommunity\.com|akamaihd\.net)$/.test(u.hostname)?u.href:null;
+  }catch{return null;}
+}
 async function newSteamProfile(id, context) {
   const url = "https://steamcommunity.com/" + (/^\d+$/.test(id)?"profiles/":"id/") + encodeURIComponent(id) + "/";
   const cache = caches.default;
-  const key = new Request(new URL("/api/steam-cache-v2/" + id, context.request.url));
+  const key = new Request(new URL("/api/steam-cache-v3/" + id, context.request.url));
   const cached = await cache.match(key);
   if (cached) return cached;
   let name = null, avatar = null;
@@ -16,14 +23,14 @@ async function newSteamProfile(id, context) {
       const xml=await r.text();
       const read=tag=>{const m=xml.match(new RegExp("<"+tag+">([\\s\\S]*?)</"+tag+">","i"));return m?m[1].trim().replace(/^<!\\[CDATA\\[|\\]\\]>$/g,"").trim():null};
       name=read("steamID");avatar=read("avatarFull");
-      if(avatar && !avatar.startsWith("https://"))avatar=null;
+      avatar=cleanAvatar(avatar)||cleanAvatar(read("avatarMedium"))||cleanAvatar(read("avatarIcon"));
     }
   } catch {}
   if(!name||!avatar)try{
     const r=await fetch(url,{signal:AbortSignal.timeout(7000)});
     if(r.ok){const h=await r.text();name=name||h.match(/<meta\\s+[^>]*property=["']og:title["'][^>]*content=["']([^"']+)/i)?.[1]?.replace(/^Steam Community\\s*::\\s*/i,"");avatar=avatar||h.match(/<meta\\s+[^>]*property=["']og:image["'][^>]*content=["']([^"']+)/i)?.[1];}
   }catch{}
-  try{const u=new URL(avatar);if(u.protocol!=="https:"||!/(^|\\.)(steamstatic\\.com|steamusercontent\\.com|steamcommunity\\.com)$/.test(u.hostname))avatar=null;}catch{avatar=null;}
+  avatar=cleanAvatar(avatar);
   const response=new Response(JSON.stringify({name,avatar,profile_url:url}),{headers:{"Content-Type":"application/json","Cache-Control":"public, max-age="+(name&&avatar?300:30)}});
   context.waitUntil(cache.put(key,response.clone()).catch(()=>{}));
   return response;
