@@ -5,39 +5,36 @@ const FALLBACK_ORIGIN = "https://niceshot-api.matiasboy289.workers.dev";
 const NEW_STEAM = {ice:"Ice403978",rain:"Ra1nnx",founder2:"76561199036217593",vip1:"_desvergonzadaintergalactica",vip3:"eeniemeenieminymo",vip5:"SameNumberSameHood",vip2:"Chinitaa_14",cherryadmin:"76561199140737268",sharedvip:"76561199802141611",cherryadmin2:"76561199833351824"};
 function cleanAvatar(value){
   try{
-    const u=new URL(String(value||"").trim().replace(/&amp;/g,"&"));
+    const u=new URL(String(value||"").trim().replace(/^<!\[CDATA\[|\]\]>$/g,"").trim().replace(/&amp;/g,"&"));
     if(u.protocol==="http:")u.protocol="https:";
-    return u.protocol==="https:" && /(^|\.)(steamstatic\.com|steamusercontent\.com|steamcommunity\.com|akamaihd\.net|steamcdn-a\.akamaihd\.net|cloudflare\.steamstatic\.com|steamcontent\.com)$/.test(u.hostname)?u.href:null;
+    return u.protocol==="https:" && /(^|\.)(steamstatic\.com|steamusercontent\.com|steamcommunity\.com|akamaihd\.net|steamcontent\.com|steamstatic\.net)$/.test(u.hostname)?u.href:null;
   }catch{return null;}
 }
 async function newSteamProfile(id, context) {
-  const url = "https://steamcommunity.com/" + (/^\d+$/.test(id)?"profiles/":"id/") + encodeURIComponent(id) + "/";
-  const cache = caches.default;
-  const key = new Request(new URL("/api/steam-cache-v4/" + id, context.request.url));
-  const cached = await cache.match(key);
-  if (cached) return cached;
-  let name = null, avatar = null;
-  try {
-    const r = await fetch(url+"?xml=1",{signal:AbortSignal.timeout(8000)});
-    if(r.ok){
-      const xml=await r.text();
-      const read=tag=>{const m=xml.match(new RegExp("<"+tag+">([\\s\\S]*?)</"+tag+">","i"));return m?m[1].trim().replace(/^<!\\[CDATA\\[|\\]\\]>$/g,"").trim():null};
-      name=read("steamID");avatar=read("avatarFull");
-      avatar=cleanAvatar(avatar)||cleanAvatar(read("avatarMedium"))||cleanAvatar(read("avatarIcon"));
-    }
-  } catch {}
-  if(!name||!avatar)try{
-    const r=await fetch(url,{signal:AbortSignal.timeout(7000)});
-    if(r.ok){const h=await r.text();name=name||h.match(/<meta\\s+[^>]*property=["']og:title["'][^>]*content=["']([^"']+)/i)?.[1]?.replace(/^Steam Community\\s*::\\s*/i,"");avatar=avatar||h.match(/<meta\\s+[^>]*property=["']og:image["'][^>]*content=["']([^"']+)/i)?.[1];}
-  }catch{}
-  avatar=cleanAvatar(avatar);
-  if(!avatar && /^\d+$/.test(id))try{
-    const r=await fetch("https://steamcommunity.com/actions/ajaxgetavatarpersona?steamid="+id,{signal:AbortSignal.timeout(4000)});
-    if(r.ok){const p=await r.json();avatar=cleanAvatar(p.avatar_full||p.avatar||p.avatar_url);name=name||p.persona_name;}
-  }catch{}
+  const url="https://steamcommunity.com/"+(/^\d+$/.test(id)?"profiles/":"id/")+encodeURIComponent(id)+"/";
+  const cache=caches.default;
+  const key=new Request(new URL("/api/steam-cache-v5/"+id,context.request.url));
+  const cached=await cache.match(key);if(cached)return cached;
+  let name=null,avatar=null;
+  const options={headers:{"User-Agent":"NiceSV-Monitor/1.1"},signal:AbortSignal.timeout(7500)};
+  const results=await Promise.allSettled([fetch(url+"?xml=1",options).then(r=>r.ok?r.text():""),fetch(url,{...options,signal:AbortSignal.timeout(7500)}).then(r=>r.ok?r.text():"")]);
+  const xml=results[0].value||"",html=results[1].value||"";
+  const read=tag=>{const m=xml.match(new RegExp("<"+tag+"(?:\\s[^>]*)?>([\\s\\S]*?)</"+tag+">","i"));return m?m[1].trim().replace(/^<!\[CDATA\[|\]\]>$/g,"").trim():null};
+  name=read("steamID");
+  avatar=cleanAvatar(read("avatarFull"))||cleanAvatar(read("avatarMedium"))||cleanAvatar(read("avatarIcon"));
+  const meta={};
+  for(const m of html.matchAll(/<meta\b[^>]*>/gi)){
+    const attrs={};for(const a of m[0].matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g))attrs[a[1].toLowerCase()]=a[2]??a[3];
+    if(attrs.property||attrs.name)meta[attrs.property||attrs.name]=attrs.content;
+  }
+  name=name||meta["og:title"]?.replace(/^Steam Community\s*::\s*/i,"");
+  avatar=avatar||cleanAvatar(meta["og:image"])||cleanAvatar(meta["twitter:image"]);
+  if(!avatar){
+    const match=html.match(/https?:\/\/(?:avatars\.[\w.-]+|cdn\.[\w.-]+)\/(?:steamcommunity\/public\/images\/avatars\/[a-f0-9]{2}\/)?[a-f0-9]{40}(?:_full|_medium)?\.jpg/i);
+    avatar=cleanAvatar(match?.[0]);
+  }
   const response=new Response(JSON.stringify({name,avatar,profile_url:url}),{headers:{"Content-Type":"application/json","Cache-Control":"public, max-age="+(name&&avatar?300:30)}});
-  context.waitUntil(cache.put(key,response.clone()).catch(()=>{}));
-  return response;
+  context.waitUntil(cache.put(key,response.clone()).catch(()=>{}));return response;
 }
 export async function onRequest(context) {
   const origin = context.env.NICESV_API_ORIGIN || FALLBACK_ORIGIN;
@@ -53,11 +50,11 @@ export async function onRequest(context) {
   }
   if(context.request.method==="GET" && from.pathname.startsWith("/api/steam-avatar/")){
     const key=from.pathname.split("/").pop();
-    if(Object.hasOwn(NEW_STEAM,key)){const r=await newSteamProfile(NEW_STEAM[key],context);const p=await r.json();if(p.avatar)return Response.redirect(p.avatar,302);if(["vip2","cherryadmin","sharedvip","cherryadmin2"].includes(key))return new Response(null,{status:404});}
+    if(Object.hasOwn(NEW_STEAM,key)&&["vip2","cherryadmin","sharedvip","cherryadmin2"].includes(key)){const r=await newSteamProfile(NEW_STEAM[key],context);const p=await r.json();if(p.avatar)return Response.redirect(p.avatar,302);if(["vip2","cherryadmin","sharedvip","cherryadmin2"].includes(key))return new Response(null,{status:404});}
   }
   if(context.request.method==="GET" && from.pathname==="/api/steam-profile"){
     const key=from.searchParams.get("user");
-    if(Object.hasOwn(NEW_STEAM,key)){
+    if(Object.hasOwn(NEW_STEAM,key)&&["vip2","cherryadmin","sharedvip","cherryadmin2"].includes(key)){
       const r=await newSteamProfile(NEW_STEAM[key],context);const p=await r.clone().json();
       if(p.avatar||["vip2","cherryadmin","sharedvip","cherryadmin2"].includes(key))return r;
     }
