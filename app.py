@@ -22,10 +22,10 @@ def packet(sock):
             joined=b''.join(c[1] for c in sorted(chunks))
             return joined[4:] if joined[:4]==b'\xff\xff\xff\xff' else joined
     raise TimeoutError('Incomplete response')
-def query(payload):
+def query(payload, host=HOST, port=PORT):
     with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as s:
         s.settimeout(2.5)
-        addr=(HOST,PORT)
+        addr=(host,port)
         s.sendto(b'\xff'*4+payload,addr)
         data=packet(s)
         if data[:1]==b'A':
@@ -35,8 +35,8 @@ def query(payload):
 def cstr(data,idx):
     end=data.index(b'\x00',idx)
     return data[idx:end].decode('utf-8','replace'),end+1
-def fetch():
-    info=query(b'TSource Engine Query\x00')
+def fetch(host=HOST, port=PORT):
+    info=query(b'TSource Engine Query\x00', host, port)
     if not info or info[0]!=0x49:raise ValueError('Invalid server info')
     i=2
     name,i=cstr(info,i)
@@ -46,14 +46,14 @@ def fetch():
     appid=struct.unpack_from('<H',info,i)[0]
     i+=2
     players,maxplayers,bots=struct.unpack_from('<BBB',info,i)
-    result={'online':True,'name':name,'map':mapname,'game':game,'players':players,'max_players':maxplayers,'bots':bots,'address':f'{HOST}:{PORT}','player_list':[],'player_list_available':False}
+    result={'online':True,'name':name,'map':mapname,'game':game,'players':players,'max_players':maxplayers,'bots':bots,'address':f'{host}:{port}','player_list':[],'player_list_available':False}
     # A2S_PLAYER can be delayed or challenged independently of A2S_INFO.
     # Retry with a fresh UDP socket and log failures rather than hiding them.
     for attempt in range(2):
         try:
             with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as player_sock:
                 player_sock.settimeout(3.5)
-                addr=(HOST,PORT)
+                addr=(host,port)
                 player_sock.sendto(b'\xff'*4+b'U\xff\xff\xff\xff',addr)
                 p=packet(player_sock)
                 if p[:1]==b'A':
@@ -430,6 +430,20 @@ def status():
                     }
             result = cache['data']
     return jsonify(result)
+
+cherry_cache={'at':0,'data':None}
+cherry_lock=threading.Lock()
+@app.get('/api/status/cherryclubs')
+def cherry_status():
+    with cherry_lock:
+        if cherry_cache['data'] is not None and time.time()-cherry_cache['at']<15:
+            return jsonify(cherry_cache['data'])
+        try:
+            result=fetch('38.7.197.74',27078)
+        except Exception:
+            result={'online':False,'address':'38.7.197.74:27078','error':'Sin respuesta A2S; no confirma que el servidor esté apagado.'}
+        cherry_cache.update(at=time.time(),data=result)
+        return jsonify(result)
 
 @app.get('/')
 def home():
