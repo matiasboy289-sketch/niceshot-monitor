@@ -2,9 +2,9 @@
 // Environment variable in Pages: NICESV_API_ORIGIN = https://niceshot-api.matiasboy289.workers.dev
 // Uses a fixed allowlisted origin to avoid an open proxy.
 const FALLBACK_ORIGIN = "https://niceshot-api.matiasboy289.workers.dev";
-const NEW_STEAM = {cherryadmin:"76561199140737268",sharedvip:"76561199802141611",cherryadmin2:"76561199833351824"};
+const NEW_STEAM = {vip2:"Chinitaa_14",cherryadmin:"76561199140737268",sharedvip:"76561199802141611",cherryadmin2:"76561199833351824"};
 async function newSteamProfile(id, context) {
-  const url = "https://steamcommunity.com/profiles/" + id + "/";
+  const url = "https://steamcommunity.com/" + (/^\d+$/.test(id)?"profiles/":"id/") + encodeURIComponent(id) + "/";
   const cache = caches.default;
   const key = new Request(new URL("/api/steam-cache-v2/" + id, context.request.url));
   const cached = await cache.match(key);
@@ -39,6 +39,9 @@ export async function onRequest(context) {
     } catch {
       return new Response(JSON.stringify({online:false,address:"38.7.197.74:27078",error:"Monitor CherryClubs temporalmente no disponible"}), {status:503,headers:{"Content-Type":"application/json"}});
     }
+  }
+  if(context.request.method==="GET" && from.pathname==="/api/steam-avatar/vip2"){
+    const r=await newSteamProfile(NEW_STEAM.vip2,context);const p=await r.json();return p.avatar?Response.redirect(p.avatar,302):new Response(null,{status:404});
   }
   if(context.request.method==="GET" && from.pathname==="/api/steam-profile"){
     const key=from.searchParams.get("user");
