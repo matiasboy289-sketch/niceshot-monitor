@@ -41,6 +41,23 @@ export async function onRequest(context) {
   const origin = context.env.NICESV_API_ORIGIN || FALLBACK_ORIGIN;
   if (origin !== FALLBACK_ORIGIN) return new Response("API origin not allowed", { status: 500 });
   const from = new URL(context.request.url);
+  // NICE SV uses the same A2S backend as CherryClubs; retain plugin fallback.
+  if (from.pathname === "/api/status" && context.request.method === "GET") {
+    const read = async (url) => {
+      try {
+        const response = await fetch(url, {signal: AbortSignal.timeout(25000)});
+        if (!response.ok) return null;
+        return await response.json();
+      } catch { return null; }
+    };
+    const [a2s, plugin] = await Promise.all([
+      read("https://niceshot-monitor.onrender.com/api/status"),
+      read(origin + "/api/status")
+    ]);
+    const data = a2s?.online ? {...(plugin?.online ? plugin : {}), ...a2s, source:"A2S"} :
+      plugin?.online ? plugin : {...(a2s || plugin || {}), online:false, address:"38.7.197.74:25579", error:"Sin respuesta A2S ni del plugin; no confirma que el servidor esté apagado."};
+    return new Response(JSON.stringify(data), {headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
+  }
   if (from.pathname === "/api/status/cherryclubs" && context.request.method === "GET") {
     try {
       const response = await fetch("https://niceshot-monitor.onrender.com/api/status/cherryclubs", { signal: AbortSignal.timeout(25000) });
