@@ -1,3 +1,27 @@
+import { connect } from "cloudflare:sockets";
+const demoName=/^auto-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})-([a-zA-Z0-9_-]+)\.dem$/;
+async function demoOrigin(path,host="38.7.197.74",port=25580){
+ const socket=connect({hostname:host,port});const reader=socket.readable.getReader();const writer=socket.writable.getWriter();let timer;
+ try{
+ const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{socket.close().catch(()=>{});reject(Error("Origin timeout"));},10000)});
+ await Promise.race([socket.opened,timeout]);
+ await writer.write(new TextEncoder().encode("GET "+path+" HTTP/1.1\r\nHost: "+host+"\r\nConnection: close\r\n\r\n"));writer.releaseLock();
+ let bytes=new Uint8Array(0),end=-1;
+ while(end<0){const {value,done}=await Promise.race([reader.read(),timeout]);if(done)throw Error("Incomplete header");const next=new Uint8Array(bytes.length+value.length);next.set(bytes);next.set(value,bytes.length);bytes=next;for(let i=0;i+3<bytes.length;i++)if(bytes[i]===13&&bytes[i+1]===10&&bytes[i+2]===13&&bytes[i+3]===10){end=i;break;}if(end<0&&bytes.length>8192)throw Error("Header too large");}
+ clearTimeout(timer);const header=new TextDecoder().decode(bytes.slice(0,end));const status=Number(header.match(/^HTTP\/1\.[01] (\d{3})/)?.[1]);const length=Number(header.match(/\r\nContent-Length: (\d+)/i)?.[1]);if(!Number.isSafeInteger(length)||length<0||length>500000000||!status)throw Error("Invalid origin response");let remaining=length,first=bytes.slice(end+4);
+ const body=new ReadableStream({async pull(controller){try{if(remaining===0){controller.close();await socket.close();return;}let value;if(first){value=first;first=null;}else{const r=await reader.read();if(r.done)throw Error("Truncated demo");value=r.value;}if(value.length>remaining)throw Error("Invalid length");remaining-=value.length;if(value.length)controller.enqueue(value);if(remaining===0){controller.close();await socket.close();}}catch(e){controller.error(e);await socket.close().catch(()=>{});}},cancel(){return socket.close();}});
+ return {status,length,body};
+ }catch(e){clearTimeout(timer);await socket.close().catch(()=>{});throw e;}
+}
+async function demoAPI(context,from){
+ const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
+ if(context.request.method!=="GET")return json({error:"Method not allowed"},405);
+ try{
+ if(from.pathname==="/api/demos"){const r=await demoOrigin("/list");if(r.status!==200||r.length>1000000){await r.body.cancel();throw Error("List unavailable");}const list=await new Response(r.body).json();if(!Array.isArray(list))throw Error("Invalid list");const demos=list.flatMap(d=>{const m=demoName.exec(d.name);return m?[{server:"nice",name:d.name,date:m[1]+"-"+m[2]+"-"+m[3],time:m[4]+":"+m[5],map:m[6],size:d.size,modified:d.modified}]:[];}).sort((a,b)=>b.name.localeCompare(a.name));return json({demos,servers:{nice:"online",cherry:"pending"}});}
+ if(from.pathname==="/api/demos/download"){const name=from.searchParams.get("name");if(from.searchParams.get("server")!=="nice"||!demoName.test(name||""))return json({error:"Invalid demo"},400);const r=await demoOrigin("/download/"+name);if(r.status!==200){await r.body.cancel();return json({error:"Demo unavailable"},404);}return new Response(r.body,{headers:{"Content-Type":"application/octet-stream","Content-Disposition":'attachment; filename="'+name+'"',"Content-Length":String(r.length),"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}
+ return json({error:"Not found"},404);
+ }catch{return json({error:"Demo origin unavailable"},502);}
+}
 // Cloudflare Pages Function: same-origin API passthrough.
 // Environment variable in Pages: NICESV_API_ORIGIN = https://niceshot-api.matiasboy289.workers.dev
 // Uses a fixed allowlisted origin to avoid an open proxy.
@@ -41,6 +65,7 @@ export async function onRequest(context) {
   const origin = context.env.NICESV_API_ORIGIN || FALLBACK_ORIGIN;
   if (origin !== FALLBACK_ORIGIN) return new Response("API origin not allowed", { status: 500 });
   const from = new URL(context.request.url);
+  if(from.pathname==="/api/demos"||from.pathname==="/api/demos/download")return demoAPI(context,from);
   // NICE SV uses the same A2S backend as CherryClubs; retain plugin fallback.
   if (from.pathname === "/api/status" && context.request.method === "GET") {
     const read = async (url) => {
