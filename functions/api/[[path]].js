@@ -15,7 +15,7 @@ const DEMO_SERVERS = {
   },
   cherry: {
     host: "38.7.197.74",
-    port: 27078
+    port: 27079
   }
 };
 
