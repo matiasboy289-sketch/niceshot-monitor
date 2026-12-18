@@ -607,10 +607,18 @@ export async function onRequest(context) {
     try {
       const upstream = "https://xxlwdydzjwxxsvczgzos.supabase.co/functions/v1/nicesv-matchmaking/" + action + from.search;
       const response = await fetch(upstream, {method,redirect:"manual",signal:AbortSignal.timeout(22000),
-        headers:{"cookie":cookies,"origin":context.request.headers.get("origin") || ""}});
-      const headers = new Headers({"cache-control":"no-store","x-content-type-options":"nosniff"});
-      for (const key of ["content-type","location","set-cookie"]) {
+        headers:{"cookie":cookies,"x-nsmm-cookie":cookies,"origin":context.request.headers.get("origin") || ""}});
+      const headers = new Headers({"cache-control":"private, no-store","x-content-type-options":"nosniff"});
+      for (const key of ["content-type","location"]) {
         if(response.headers.has(key)) headers.set(key,response.headers.get(key));
+      }
+      // Transport dedicated signed cookies through the upstream gateway without exposing internal headers.
+      const upstreamCookie = response.headers.get("x-nsmm-set-cookie") || response.headers.get("set-cookie") || "";
+      const match = /^(nsmm_state|nsmm_session)=([A-Za-z0-9_.-]{0,1024}); Path=\/api\/matchmaking; Max-Age=(\d+); Secure; HttpOnly; SameSite=Lax$/.exec(upstreamCookie);
+      if (match && ((action==="login" && match[1]==="nsmm_state") ||
+        (["callback","logout"].includes(action) && match[1]==="nsmm_session"))) {
+        const age = Math.min(Number(match[3]),match[1]==="nsmm_state"?600:21600);
+        headers.set("set-cookie",match[1]+"="+match[2]+"; Path=/api/matchmaking; Max-Age="+age+"; Secure; HttpOnly; SameSite=Lax");
       }
       return new Response(response.body,{status:response.status,headers});
     } catch {

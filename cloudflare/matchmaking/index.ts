@@ -10,7 +10,8 @@ const hex = (buf: ArrayBuffer) => Array.from(new Uint8Array(buf), x=>x.toString(
 const ttl = () => Math.floor(Date.now()/1000);
 const cookie = (name:string,value:string,age:number) => name+'='+value+'; Path='+PREFIX+'; Max-Age='+age+'; Secure; HttpOnly; SameSite=Lax';
 function readCookie(req:Request,name:string) {
- return (req.headers.get('cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1)||'';
+ const cookies = req.headers.get('x-nsmm-cookie') || req.headers.get('cookie') || '';
+ return cookies.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1)||'';
 }
 async function sign(payload: Record<string,unknown>) {
  const data = btoa(JSON.stringify(payload)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
@@ -29,7 +30,7 @@ async function verify(raw:string,kind:string) {
  }catch{return null}
 }
 const json=(data:unknown,status=200)=> new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'}});
-const redirect=(url:string,c?:string)=>new Response(null,{status:303,headers:{location:url,'cache-control':'no-store',...(c?{'set-cookie':c}:{})}});
+const redirect=(url:string,c?:string)=>new Response(null,{status:303,headers:{location:url,'cache-control':'no-store',...(c?{'set-cookie':c,'x-nsmm-set-cookie':c}:{})}});
 async function rpc(name:string,body:Record<string,unknown>) {
  const r=await fetch(DB+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SECRET,Authorization:'Bearer '+SECRET,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error('database failure');
@@ -45,40 +46,49 @@ Deno.serve(async req=>{
   if(req.method==='GET'&&action==='login'){
    const state=crypto.randomUUID(),returnTo=SITE+PREFIX+'/callback?state='+state;
    const params=new URLSearchParams({'openid.ns':NS,'openid.mode':'checkid_setup','openid.return_to':returnTo,'openid.realm':SITE+'/','openid.identity':NS+'/identifier_select','openid.claimed_id':NS+'/identifier_select'});
-   return redirect(STEAM+'?'+params,cookie('nsmm_state',await sign({kind:'state',state,exp:ttl()+300}),300));
+   return redirect(STEAM+'?'+params,cookie('nsmm_state',await sign({kind:'state',state,exp:ttl()+600}),600));
   }
   if(req.method==='GET'&&action==='callback'){
-   const fail=()=>redirect(SITE+'/matchmaking?login=error');
+   const fail=(reason:string)=>{ console.warn('matchmaking login rejected: '+reason); return redirect(SITE+'/matchmaking?login=error&reason='+reason); };
    const st=await verify(readCookie(req,'nsmm_state'),'state');
-   if(!st||url.searchParams.get('state')!==st.state)return fail();
+   if(!st)return fail(readCookie(req,'nsmm_state')?'state_invalid':'state_missing');
+   if(url.searchParams.get('state')!==st.state)return fail('state_mismatch');
    const p=url.searchParams;
    const expected=SITE+PREFIX+'/callback?state='+st.state;
    const claimed=p.get('openid.claimed_id')||'';
-   const id=/^https:\/\/steamcommunity\.com\/openid\/id\/(\d{17})$/.exec(claimed)?.[1];
+   const id=/^https?:\/\/steamcommunity\.com\/openid\/id\/(\d{17})$/.exec(claimed)?.[1];
    const nonce=p.get('openid.response_nonce')||'';
    const stamp=Date.parse(nonce.slice(0,20));
    const fields=(p.get('openid.signed')||'').split(',');
-   if(p.get('openid.mode')!=='id_res'||p.get('openid.ns')!==NS||p.get('openid.op_endpoint')!==STEAM||!id||p.get('openid.identity')!==claimed||p.get('openid.return_to')!==expected||!Number.isFinite(stamp)||Math.abs(Date.now()-stamp)>300000||!['op_endpoint','claimed_id','identity','return_to','response_nonce','assoc_handle'].every(x=>fields.includes(x)))return fail();
+   if(p.get('openid.mode')!=='id_res')return fail('steam_cancelled');
+   if(p.get('openid.ns')!==NS||p.get('openid.op_endpoint')!==STEAM)return fail('provider_invalid');
+   if(!id||p.get('openid.identity')!==claimed)return fail('identity_invalid');
+   if(p.get('openid.return_to')!==expected)return fail('return_invalid');
+   if(!Number.isFinite(stamp)||Math.abs(Date.now()-stamp)>300000)return fail('nonce_expired');
+   if(!['op_endpoint','claimed_id','identity','return_to','response_nonce','assoc_handle'].every(x=>fields.includes(x))||!p.get('openid.sig'))return fail('signature_fields');
    const check=new URLSearchParams();
-   for(const [k,v] of p){if(k.startsWith('openid.')){if(check.has(k))return fail();check.set(k,v)}}
+   for(const [k,v] of p){if(k.startsWith('openid.')){if(check.has(k))return fail('duplicate_field');check.set(k,v)}}
    check.set('openid.mode','check_authentication');
    const result=await fetch(STEAM,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:check,signal:AbortSignal.timeout(12000),redirect:'error'});
-   if(!result.ok||!(await result.text()).split(/\r?\n/).includes('is_valid:true'))return fail();
-   if(!await rpc('nicesv_mm_nonce',{p_nonce:nonce}))return fail();
+   const verification=await result.text();
+   if(!result.ok)return fail('steam_http');
+   if(!/^is_valid:\s*true\s*$/mi.test(verification))return fail('steam_verification');
+   if(!await rpc('nicesv_mm_nonce',{p_nonce:nonce}))return fail('nonce_reused');
    return redirect(SITE+'/matchmaking?login=ok',cookie('nsmm_session',await sign({kind:'session',id,exp:ttl()+21600}),21600));
   }
   if(req.method==='GET'&&action==='status'){
-   return json(await rpc('nicesv_mm_action',{p_user:user,p_action:'status'}));
+   const status=await rpc('nicesv_mm_action',{p_user:user,p_action:'status'});
+   return json({...status, login_pending:!!await verify(readCookie(req,'nsmm_state'),'state')});
   }
   if(req.method==='POST'&&['join','leave','accept','logout'].includes(action||'')){
    if(req.headers.get('origin')!==SITE)return json({error:'Origen inválido'},403);
    if(!user)return json({error:'Inicia sesión con Steam'},401);
    if(action==='logout'){
     await rpc('nicesv_mm_action',{p_user:user,p_action:'leave'});
-    return new Response(JSON.stringify({ok:true}),{headers:{'content-type':'application/json','cache-control':'no-store','set-cookie':cookie('nsmm_session','',0)}});
+    return new Response(JSON.stringify({ok:true}),{headers:{'content-type':'application/json','cache-control':'no-store','set-cookie':cookie('nsmm_session','',0),'x-nsmm-set-cookie':cookie('nsmm_session','',0)}});
    }
    return json(await rpc('nicesv_mm_action',{p_user:user,p_action:action}));
   }
   return json({error:'Ruta no disponible'},404);
- } catch {return json({error:'Servicio temporalmente no disponible'},503)}
+ } catch (err) {console.warn('matchmaking request failed: '+(err instanceof Error?err.name:'unknown'));return json({error:'Servicio temporalmente no disponible'},503)}
 });
