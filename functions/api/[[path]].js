@@ -623,6 +623,57 @@ async function catalogueStatus(context, cfg) {
   return data;
 }
 
+// Cherry's public scanner provides a timestamped roster as well as status.
+// Its players endpoint may contain past sessions, so only accept names seen
+// on the exact latest server scan, and only when the full count matches.
+async function cherryRosterStatus(context, cfg) {
+  if (cfg.port !== 27078) return null;
+  const base = "https://api.gamemonitoring.net/servers/20695814";
+  const cacheKey = new Request("https://niceshot-monitor.pages.dev/api/status/cherryclubs?roster-cache=v1");
+  try {
+    const cached = await caches.default.match(cacheKey);
+    if (cached) {
+      const d = await cached.json();
+      if (Date.now() - d.observed_at <= 600000) return d;
+    }
+  } catch {}
+  const [status, roster] = await Promise.all([
+    readStatusJSON(base + "?v=1.0.0", 5000),
+    readStatusJSON(base + "/players?v=1.0.0&limit=50", 5000)
+  ]);
+  const s = status?.response;
+  const observed = Number(s?.last_update) * 1000;
+  const age = Date.now() - observed;
+  if (s?.id !== 20695814 || s.connect !== STATUS_HOST + ":27078" ||
+      s.game !== 550 || s.status !== true || !Number.isFinite(observed) ||
+      age < -10000 || age > 600000 || Number(s.last_online) !== Number(s.last_update) ||
+      !Number.isInteger(s.numplayers) || !Number.isInteger(s.maxplayers) ||
+      s.numplayers < 0 || s.maxplayers < 1 || s.numplayers > s.maxplayers ||
+      typeof s.map !== "string" || !s.map) return null;
+  const bots = Number.isInteger(s.bots) && s.bots >= 0 ? s.bots : 0;
+  const humans = Math.max(0, s.numplayers - bots);
+  const entries = roster?.response?.items;
+  const names = Array.isArray(entries) ? entries.filter(p =>
+    Number(p?.last_online) === Number(s.last_online) &&
+    typeof p.name === "string" && p.name.trim()
+  ).map(p => ({name:p.name.slice(0,128), score:0, seconds:null})) : [];
+  const complete = s.players_complete === true && Array.isArray(entries) &&
+    names.length === humans;
+  const data = {
+    online:true,address:STATUS_HOST + ":27078",name:String(s.name || "Cherry Clubs"),
+    map:s.map,game:"Left 4 Dead 2",players:s.numplayers,human_players:humans,
+    max_players:s.maxplayers,bots,player_list:complete ? names : [],
+    player_list_available:complete,source:"GAMEMONITORING",monitor_delayed:true,
+    observed_at:observed,source_url:"https://gamemonitoring.net/left-4-dead-2/servers/20695814"
+  };
+  try {
+    context.waitUntil(caches.default.put(cacheKey, new Response(JSON.stringify(data), {
+      headers:{"Content-Type":"application/json","Cache-Control":"public, max-age=60"}
+    })).catch(() => {}));
+  } catch {}
+  return data;
+}
+
 function validStatus(data, address) {
   return data?.online === true && data.address === address &&
     Number.isInteger(data.players) && data.players >= 0 &&
@@ -632,10 +683,11 @@ function validStatus(data, address) {
 
 async function statusResponse(context, origin, cfg) {
   const address = STATUS_HOST + ":" + cfg.port;
-  const [a2s, rawPlugin, catalogue] = await Promise.all([
+  const [a2s, rawPlugin, catalogue, rosterBackup] = await Promise.all([
     readStatusJSON("https://niceshot-monitor.onrender.com" + cfg.path, 8500),
     readStatusJSON(origin + cfg.path, 5500),
-    catalogueStatus(context, cfg)
+    catalogueStatus(context, cfg),
+    cherryRosterStatus(context, cfg)
   ]);
   const plugin = validStatus(rawPlugin, address) &&
     Number.isFinite(rawPlugin.received_at) &&
@@ -655,6 +707,8 @@ async function statusResponse(context, origin, cfg) {
     // when available, otherwise the administrator's configured 30 public slots.
     data = {...plugin, source:"SourceMod", reported_max_players:plugin.max_players,
       max_players:catalogue?.max_players ?? cfg.configuredSlots};
+  } else if (rosterBackup?.player_list_available || (!catalogue && rosterBackup)) {
+    data = rosterBackup;
   } else if (catalogue) {
     data = catalogue;
   } else if (direct) {
@@ -665,6 +719,13 @@ async function statusResponse(context, origin, cfg) {
   if (data.online) {
     if (!Number.isInteger(data.human_players)) {
       data.human_players = Math.max(0, data.players - (Number.isInteger(data.bots) ? data.bots : 0));
+    }
+    // Only attach a timestamp-verified fallback roster when the direct count and map agree.
+    if (!data.player_list_available && rosterBackup?.player_list_available &&
+        data.map === rosterBackup.map && data.human_players === rosterBackup.human_players) {
+      data.player_list = rosterBackup.player_list;
+      data.player_list_available = true;
+      data.roster_source_url = rosterBackup.source_url;
     }
     data.configured_slots = cfg.configuredSlots;
   }
