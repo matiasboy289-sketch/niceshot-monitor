@@ -251,7 +251,7 @@ async function ingestStatus(request, env) {
     for (const key of ["game_mode","config"]) if (typeof info[key] === "string" && info[key].trim()) match_info[key] = safeString(info[key], 80);
     for (const key of ["survivors","infected","spectators"]) if (Number.isInteger(info[key]) && info[key] >= 0 && info[key] <= max) match_info[key] = info[key];
     for (const key of ["tv_enabled","tv_autorecord","tv_recording"]) if (typeof info[key] === "boolean") match_info[key] = info[key];
-    for (const key of ["score_a","score_b","recording_seconds"]) if (Number.isInteger(info[key]) && info[key] >= 0 && info[key] <= 9999999) match_info[key] = info[key];
+    for (const key of ["score_a","score_b","recording_seconds","tv_spectators"]) if (Number.isInteger(info[key]) && info[key] >= 0 && info[key] <= 9999999) match_info[key] = info[key];
   }
   const data = {
     online: true, name: safeString(v.name, 160), map: safeString(v.map, 100),
