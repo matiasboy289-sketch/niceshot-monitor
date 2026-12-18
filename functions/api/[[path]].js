@@ -577,6 +577,100 @@ async function newSteamProfile(id, context) {
 // CLOUDFLARE PAGES FUNCTION
 // ======================================================
 
+// Verified public addresses only. The monitor must not query arbitrary hosts.
+const STATUS_SERVERS = {
+  nice: { port: 25579, path: "/api/status", configuredSlots: 30 },
+  cherry: { port: 27078, path: "/api/status/cherryclubs", configuredSlots: 30 }
+};
+const STATUS_HOST = "38.7.197.74";
+
+async function readStatusJSON(url, timeout) {
+  try {
+    const r = await fetch(url, {signal: AbortSignal.timeout(timeout), headers: {Accept: "application/json"}});
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+
+// The public catalogue is a backup (its scanner may be a few minutes behind).
+// Cache each fixed-address lookup to avoid unnecessary third-party requests.
+async function catalogueStatus(context, cfg) {
+  const address = STATUS_HOST + ":" + cfg.port;
+  const url = "https://api.moddingcommunity.com/api/app/v1/servers/lookup?host=" + STATUS_HOST + "&port=" + cfg.port;
+  let cached;
+  try { cached = await caches.default.match(url); } catch {}
+  if (cached) {
+    try { return await cached.json(); } catch {}
+  }
+  const body = await readStatusJSON(url, 5500);
+  const item = body?.data?.servers?.find?.(x => x?.app?.url === "l4d2" &&
+    x?.server?.host === STATUS_HOST && x.server.port === cfg.port);
+  const s = item?.server;
+  if (!s || s.online !== true || !Number.isInteger(s.curUsers) ||
+      !Number.isInteger(s.maxUsers) || s.maxUsers < 1 || s.curUsers < 0 ||
+      s.curUsers > s.maxUsers || typeof s.map !== "string" || !s.map) return null;
+  const data = {
+    online: true, address, name: String(item.name || ""), map: s.map,
+    game: "Left 4 Dead 2", players: s.curUsers, human_players: s.curUsers,
+    max_players: s.maxUsers, bots: Number.isInteger(s.bots) ? s.bots : 0,
+    player_list: [], player_list_available: false, source: "Modding Community",
+    monitor_delayed: true
+  };
+  try {
+    context.waitUntil(caches.default.put(url, new Response(JSON.stringify(data), {
+      headers: {"Content-Type":"application/json","Cache-Control":"public, max-age=90"}
+    })).catch(() => {}));
+  } catch {}
+  return data;
+}
+
+function validStatus(data, address) {
+  return data?.online === true && data.address === address &&
+    Number.isInteger(data.players) && data.players >= 0 &&
+    Number.isInteger(data.max_players) && data.max_players > 0 &&
+    typeof data.map === "string" && data.map.length > 0;
+}
+
+async function statusResponse(context, origin, cfg) {
+  const address = STATUS_HOST + ":" + cfg.port;
+  const [a2s, rawPlugin, catalogue] = await Promise.all([
+    readStatusJSON("https://niceshot-monitor.onrender.com" + cfg.path, 8500),
+    readStatusJSON(origin + cfg.path, 5500),
+    catalogueStatus(context, cfg)
+  ]);
+  const plugin = validStatus(rawPlugin, address) &&
+    Number.isFinite(rawPlugin.received_at) &&
+    Date.now() - rawPlugin.received_at <= 180000 &&
+    Date.now() - rawPlugin.received_at >= -10000 &&
+    !(cfg.port === 25579 && /cherry/i.test(rawPlugin.name || "")) &&
+    !(cfg.port === 27078 && /competitivo\s+nice/i.test(rawPlugin.name || ""))
+    ? rawPlugin : null;
+  const direct = validStatus(a2s, address) ? a2s : null;
+  let data;
+  if (direct && !direct.monitor_delayed) {
+    data = {...direct, source:"A2S"};
+    if (plugin?.map === direct.map && plugin.match_info) data.match_info = plugin.match_info;
+  } else if (plugin) {
+    // SourceMod's MaxClients is not the same as public L4DToolZ capacity.
+    // Preserve the reported engine value and use the externally measured capacity
+    // when available, otherwise the administrator's configured 30 public slots.
+    data = {...plugin, source:"SourceMod", reported_max_players:plugin.max_players,
+      max_players:catalogue?.max_players ?? cfg.configuredSlots};
+  } else if (catalogue) {
+    data = catalogue;
+  } else if (direct) {
+    data = {...direct, source:"A2S"};
+  } else {
+    data = {online:false,address,error:"Sin respuesta reciente de las fuentes de monitoreo; no confirma que el servidor esté apagado."};
+  }
+  if (data.online) {
+    if (!Number.isInteger(data.human_players)) {
+      data.human_players = Math.max(0, data.players - (Number.isInteger(data.bots) ? data.bots : 0));
+    }
+    data.configured_slots = cfg.configuredSlots;
+  }
+  return new Response(JSON.stringify(data), {headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
+}
+
 export async function onRequest(context) {
   const origin =
     context.env.NICESV_API_ORIGIN ||
@@ -609,86 +703,12 @@ export async function onRequest(context) {
     return demoAPI(context, from);
   }
 
-  // STATUS NICE SV
-
-  if (
-    from.pathname === "/api/status" &&
-    context.request.method === "GET"
-  ) {
-    const read = async url => {
-      try {
-        const response = await fetch(url, {
-          signal: AbortSignal.timeout(25000)
-        });
-
-        if (!response.ok) {
-          return null;
-        }
-
-        return await response.json();
-
-      } catch {
-        return null;
-      }
-    };
-
-    const [a2s, plugin] = await Promise.all([
-      read(
-        "https://niceshot-monitor.onrender.com/api/status"
-      ),
-
-      read(
-        origin + "/api/status"
-      )
-    ]);
-
-    const data = a2s?.online
-      ? {
-          ...(plugin?.online ? plugin : {}),
-          ...a2s,
-          ...((!plugin?.online || plugin.map !== a2s.map) ? {match_info: undefined} : {}),
-          source: "A2S"
-        }
-      : plugin?.online
-        ? plugin
-        : {
-            ...(a2s || plugin || {}),
-            online: false,
-            address: "38.7.197.74:25579",
-            error:
-              "Sin respuesta A2S ni del plugin; no confirma que el servidor esté apagado."
-          };
-
-    return new Response(
-      JSON.stringify(data),
-      {
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "no-store"
-        }
-      }
-    );
+  // Public status: independent identities, live sources first, cached backup.
+  if (context.request.method === "GET" && from.pathname === "/api/status") {
+    return statusResponse(context, origin, STATUS_SERVERS.nice);
   }
-
-  // STATUS CHERRY CLUBS — A2S remains the primary source, plugin is optional.
-  if (from.pathname === "/api/status/cherryclubs" && context.request.method === "GET") {
-    const read = async target => {
-      try {
-        const response = await fetch(target, {signal: AbortSignal.timeout(25000)});
-        return response.ok ? await response.json() : null;
-      } catch { return null; }
-    };
-    const [a2s, plugin] = await Promise.all([
-      read("https://niceshot-monitor.onrender.com/api/status/cherryclubs"),
-      read(origin + "/api/status/cherryclubs")
-    ]);
-    const data = a2s?.online
-      ? {...(plugin?.online && plugin.address === "38.7.197.74:27078" ? plugin : {}), ...a2s,
-        ...((!plugin?.online || plugin.map !== a2s.map || plugin.address !== "38.7.197.74:27078") ? {match_info: undefined} : {}), source:"A2S"}
-      : plugin?.online && plugin.address === "38.7.197.74:27078" ? plugin
-      : {...(a2s || {}), online:false, address:"38.7.197.74:27078",
-        error:"Sin respuesta A2S ni del plugin; no confirma que el servidor esté apagado."};
-    return new Response(JSON.stringify(data), {headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
+  if (context.request.method === "GET" && from.pathname === "/api/status/cherryclubs") {
+    return statusResponse(context, origin, STATUS_SERVERS.cherry);
   }
 
   // STEAM AVATAR REDIRECT
