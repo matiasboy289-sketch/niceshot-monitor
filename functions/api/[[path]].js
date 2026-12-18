@@ -605,14 +605,24 @@ export async function onRequest(context) {
     const cookies = (context.request.headers.get("cookie") || "").split(";")
       .map(s => s.trim()).filter(s => /^(nsmm_session|nsmm_state)=[A-Za-z0-9_.-]{1,1024}$/.test(s)).join("; ");
     try {
-      const upstream = "https://xxlwdydzjwxxsvczgzos.supabase.co/functions/v1/nicesv-matchmaking/transport";
-      const target=new URL(upstream);
-      if(method==="GET"){target.searchParams.set("action",action);target.searchParams.set("query",from.search);}
-      const response = await fetch(target.href,method==="GET"?
-        {method:"GET",redirect:"error",signal:AbortSignal.timeout(22000),headers:{"x-nicesv-mm-cookie":cookies}}:
-        {method:"POST",redirect:"error",signal:AbortSignal.timeout(22000),headers:{"content-type":"application/json"},body:JSON.stringify({action,query:from.search,cookies,origin:context.request.headers.get("origin") || ""})});
-      if(!response.ok)throw Error("upstream");
-      const envelope=await response.json();
+      const target=new URL("https://xxlwdydzjwxxsvczgzos.supabase.co/functions/v1/nicesv-matchmaking/"+action+from.search);
+      const reqHeaders={"cookie":cookies,"x-nicesv-mm-cookie":cookies,"origin":context.request.headers.get("origin")||""};
+      // Ordinary status and queue operations use the established endpoints.
+      if(action!=="login"&&action!=="callback"){
+        const r=await fetch(target.href,{method,redirect:"manual",headers:reqHeaders,signal:AbortSignal.timeout(22000)});
+        const h=new Headers({"content-type":"application/json","cache-control":"private, no-store","x-content-type-options":"nosniff"});
+        if(action==="logout")h.set("set-cookie","nsmm_session=; Path=/api/matchmaking; Max-Age=0; Secure; HttpOnly; SameSite=Lax");
+        return new Response(r.body,{status:r.status,headers:h});
+      }
+      target.searchParams.set("mm_transport","1");
+      const response=await fetch(target.href,{method,redirect:"manual",headers:reqHeaders,signal:AbortSignal.timeout(22000)});
+      let envelope;
+      if(response.status===303){
+        envelope={status:303,location:response.headers.get("location"),set_cookie:response.headers.get("set-cookie")||response.headers.get("x-nicesv-mm-set-cookie")};
+      }else{
+        if(!response.ok)throw Error("upstream");
+        envelope=await response.json();
+      }
       const headers=new Headers({"cache-control":"private, no-store","x-content-type-options":"nosniff"});
       const status=Number(envelope.status);
       if(![200,303,400,401,403,404,405,409,413,429,500,503].includes(status))throw Error("status");
