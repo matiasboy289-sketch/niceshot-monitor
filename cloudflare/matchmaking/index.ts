@@ -10,7 +10,7 @@ const hex = (buf: ArrayBuffer) => Array.from(new Uint8Array(buf), x=>x.toString(
 const ttl = () => Math.floor(Date.now()/1000);
 const cookie = (name:string,value:string,age:number) => name+'='+value+'; Path='+PREFIX+'; Max-Age='+age+'; Secure; HttpOnly; SameSite=Lax';
 function readCookie(req:Request,name:string) {
- const cookies = req.headers.get('cookie') || '';
+ const cookies = req.headers.get('x-nicesv-mm-cookie') || req.headers.get('cookie') || '';
  return cookies.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1)||'';
 }
 async function sign(payload: Record<string,unknown>) {
@@ -95,6 +95,13 @@ async function handle(req:Request){
 
 Deno.serve(async req=>{
  const url=new URL(req.url);
+ if(url.searchParams.get('mm_transport')==='1'){
+  url.searchParams.delete('mm_transport');
+  const internal=new Request(url.toString(),{method:req.method,headers:req.headers});
+  const response=await handle(internal);
+  const data=response.headers.get('content-type')?.includes('application/json')?await response.json():null;
+  return json({status:response.status,location:response.headers.get('location'),set_cookie:response.headers.get('set-cookie'),data});
+ }
  if(url.pathname.split('/').filter(Boolean).pop()!=='transport') return handle(req);
  if(!['GET','POST'].includes(req.method))return json({error:'Método no permitido'},405);
  try {
