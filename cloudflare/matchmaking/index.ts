@@ -93,7 +93,10 @@ async function handle(req:Request){
  } catch (err) {console.warn('matchmaking request failed: '+(err instanceof Error?err.name:'unknown'));return json({error:'Servicio temporalmente no disponible'},503)}
 }
 
+// Retired by NICE SV: preserve implementation for a possible later relaunch.
+const MATCHMAKING_ENABLED = false;
 Deno.serve(async req=>{
+ if(!MATCHMAKING_ENABLED)return json({error:'Matchmaking deshabilitado'},410);
  const url=new URL(req.url);
  if(url.searchParams.get('mm_transport')==='1'){
   url.searchParams.delete('mm_transport');
