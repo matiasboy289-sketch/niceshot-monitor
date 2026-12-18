@@ -11,12 +11,23 @@
 #include <sdktools>
 #include <SteamWorks>
 
+// Optional Left4DHooks natives; the monitor still works when absent.
+native bool L4D_HasMapStarted();
+native int L4D2Direct_GetVSCampaignScore(int teamNumber);
+
+public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
+{
+    MarkNativeAsOptional("L4D_HasMapStarted");
+    MarkNativeAsOptional("L4D2Direct_GetVSCampaignScore");
+    return APLRes_Success;
+}
+
 public Plugin myinfo =
 {
     name = "NICE SV | Cloudflare Server Monitor",
     author = "NICE SV",
     description = "Reports L4D2 status to the NICE SV Cloudflare Worker",
-    version = "1.2.0",
+    version = "1.3.0",
     url = "https://github.com/matiasboy289-sketch/niceshot-monitor"
 };
 
@@ -172,7 +183,7 @@ void SendReport()
             case 3: infected++;
         }
     }
-    char tvFields[96];
+    char tvFields[256];
     tvFields[0] = '\0';
     ConVar tv = FindConVar("tv_enable");
     ConVar autoRecord = FindConVar("tv_autorecord");
@@ -182,6 +193,24 @@ void SendReport()
         char extra[48];
         FormatEx(extra, sizeof(extra), ",\"tv_autorecord\":%s", autoRecord.BoolValue ? "true" : "false");
         StrCat(tvFields, sizeof(tvFields), extra);
+    }
+    if (tv != null && tv.BoolValue)
+    {
+        AppendSourceTV(tvFields, sizeof(tvFields));
+    }
+    if ((StrEqual(gameMode, "versus") || StrEqual(gameMode, "realismversus"))
+        && GetFeatureStatus(FeatureType_Native, "L4D_HasMapStarted") == FeatureStatus_Available
+        && GetFeatureStatus(FeatureType_Native, "L4D2Direct_GetVSCampaignScore") == FeatureStatus_Available
+        && L4D_HasMapStarted())
+    {
+        int a = L4D2Direct_GetVSCampaignScore(0);
+        int b = L4D2Direct_GetVSCampaignScore(1);
+        if (a >= 0 && b >= 0)
+        {
+            char extra[80];
+            FormatEx(extra, sizeof(extra), ",\"score_a\":%d,\"score_b\":%d", a, b);
+            StrCat(tvFields, sizeof(tvFields), extra);
+        }
     }
     char body[16384];
     FormatEx(body, sizeof(body),
@@ -202,13 +231,13 @@ void SendReport()
             int secs = RoundToFloor(GetClientTime(i));
             FormatEx(addition, sizeof(addition), "%s{\"name\":\"%s\",\"score\":0,\"seconds\":%d}",
                 (count > 0 ? "," : ""), escaped, secs);
-            if (strlen(body) + strlen(addition) + 600 >= sizeof(body))
+            if (strlen(body) + strlen(addition) + 1000 >= sizeof(body))
                 break;
             StrCat(body, sizeof(body), addition);
             count++;
         }
     }
-    char details[600];
+    char details[1000];
     FormatEx(details, sizeof(details), "],\"server\":\"%s\",\"match_info\":{\"game_mode\":\"%s\",\"config\":\"%s\",\"survivors\":%d,\"infected\":%d,\"spectators\":%d%s}}",
         server, escapedMode, escapedMatch, survivors, infected, spectators, tvFields);
     StrCat(body, sizeof(body), details);
@@ -254,4 +283,58 @@ public void OnHTTPComplete(Handle request, bool failure, bool requestSuccessful,
         LogMessage("[NICE SV] Cloudflare report accepted (HTTP %d)", view_as<int>(statusCode));
     }
     delete request;
+}
+
+/** Read actual SourceTV status, not estimates based on tv_autorecord. */
+void AppendSourceTV(char[] fields, int maxlen)
+{
+    char status[4096], extra[96];
+    ServerCommandEx(status, sizeof(status), "tv_status");
+    if (StrContains(status, "SourceTV Status", false) == -1) return;
+    int total = StrContains(status, "Total Slots", false);
+    if (total >= 0)
+    {
+        int spec = StrContains(status[total], "Spectators ", false);
+        if (spec >= 0)
+        {
+            int pos = total + spec + 11;
+            if (status[pos] >= '0' && status[pos] <= '9')
+            {
+                FormatEx(extra, sizeof(extra), ",\"tv_spectators\":%d", StringToInt(status[pos]));
+                StrCat(fields, maxlen, extra);
+            }
+        }
+    }
+    int rec = StrContains(status, "Recording to ", false);
+    if (rec < 0)
+    {
+        // Only report false if the console explicitly confirms recording is stopped.
+        if (StrContains(status, "Not recording", false) != -1)
+            StrCat(fields, maxlen, ",\"tv_recording\":false");
+        return;
+    }
+    StrCat(fields, maxlen, ",\"tv_recording\":true");
+    int length = StrContains(status[rec], "length ", false);
+    if (length < 0) return;
+    int pos = rec + length + 7;
+    char duration[24], parts[3][12];
+    int n = 0;
+    while (status[pos] != '\0' && n < sizeof(duration)-1)
+    {
+        int c = status[pos++];
+        if ((c < '0' || c > '9') && c != ':') break;
+        duration[n++] = c;
+    }
+    duration[n] = '\0';
+    int count = ExplodeString(duration, ":", parts, sizeof(parts), sizeof(parts[]));
+    int seconds = -1;
+    if (count == 2 && parts[0][0] && parts[1][0])
+        seconds = StringToInt(parts[0])*60 + StringToInt(parts[1]);
+    else if (count == 3 && parts[0][0] && parts[1][0] && parts[2][0])
+        seconds = StringToInt(parts[0])*3600 + StringToInt(parts[1])*60 + StringToInt(parts[2]);
+    if (seconds >= 0 && seconds <= 9999999)
+    {
+        FormatEx(extra, sizeof(extra), ",\"recording_seconds\":%d", seconds);
+        StrCat(fields, maxlen, extra);
+    }
 }
