@@ -5,6 +5,8 @@
 
 const SERVER_ADDRESS = "38.7.197.74:25579";
 const STATUS_KEY = "server:status:v1";
+const CHERRY_STATUS_KEY = "server:status:cherry:v1";
+const CHERRY_ADDRESS = "38.7.197.74:27078";
 const SNAPSHOT_URL = "https://raw.githubusercontent.com/matiasboy289-sketch/niceshot-monitor/main/data/crystalvamp_snapshot.json";
 const STEAM = {
   ice: "Ice403978",
@@ -241,27 +243,39 @@ async function ingestStatus(request, env) {
     score: Number.isInteger(p.score) ? p.score : 0,
     seconds: Math.max(0, Math.min(9999999, Math.trunc(Number(p.seconds) || 0))),
   }));
+  const server = v.server === undefined ? "nice" : v.server;
+  if (server !== "nice" && server !== "cherry") return json({ error: "Servidor inválido" }, 400);
+  const info = v.match_info && typeof v.match_info === "object" && !Array.isArray(v.match_info) ? v.match_info : null;
+  const match_info = {};
+  if (info) {
+    for (const key of ["game_mode","config"]) if (typeof info[key] === "string" && info[key].trim()) match_info[key] = safeString(info[key], 80);
+    for (const key of ["survivors","infected","spectators"]) if (Number.isInteger(info[key]) && info[key] >= 0 && info[key] <= max) match_info[key] = info[key];
+    for (const key of ["tv_enabled","tv_autorecord","tv_recording"]) if (typeof info[key] === "boolean") match_info[key] = info[key];
+    for (const key of ["score_a","score_b","recording_seconds"]) if (Number.isInteger(info[key]) && info[key] >= 0 && info[key] <= 9999999) match_info[key] = info[key];
+  }
   const data = {
     online: true, name: safeString(v.name, 160), map: safeString(v.map, 100),
     game: safeString(v.game || "Left 4 Dead 2", 100),
-    players: count, max_players: max, bots, address: SERVER_ADDRESS,
+    players: count, max_players: max, bots, address: server === "cherry" ? CHERRY_ADDRESS : SERVER_ADDRESS,
+    ...(Object.keys(match_info).length ? {match_info} : {}),
     player_list: players, player_list_available: true,
     received_at: Date.now(),
   };
-  await env.NICESV_DATA.put(STATUS_KEY, JSON.stringify(data), { expirationTtl: 600 });
+  await env.NICESV_DATA.put(server === "cherry" ? CHERRY_STATUS_KEY : STATUS_KEY, JSON.stringify(data), { expirationTtl: 600 });
   return json({ ok: true });
 }
-async function getStatus(env) {
-  if (!env.NICESV_DATA) return json({ online: false, address: SERVER_ADDRESS, error: "KV no configurado" }, 503);
+async function getStatus(env, cherry = false) {
+  const address = cherry ? CHERRY_ADDRESS : SERVER_ADDRESS;
+  if (!env.NICESV_DATA) return json({ online: false, address, error: "KV no configurado" }, 503);
   try {
-    const data = await env.NICESV_DATA.get(STATUS_KEY, "json");
+    const data = await env.NICESV_DATA.get(cherry ? CHERRY_STATUS_KEY : STATUS_KEY, "json");
     if (!data || Date.now() - Number(data.received_at) > 90000) {
-      return json({ online: false, address: SERVER_ADDRESS,
+      return json({ online: false, address,
         error: "Sin datos recientes del plugin SourceMod; esto no confirma que el servidor esté apagado." });
     }
     return json(data);
   } catch {
-    return json({ online: false, address: SERVER_ADDRESS, error: "No se pudo leer el almacenamiento KV" }, 503);
+    return json({ online: false, address, error: "No se pudo leer el almacenamiento KV" }, 503);
   }
 }
 async function banAvatar(url) {
@@ -282,6 +296,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (request.method === "GET" && path === "/health") return json({ ok: true, service: "niceshot-api" });
     if (request.method === "GET" && path === "/api/status") return getStatus(env);
+    if (request.method === "GET" && path === "/api/status/cherryclubs") return getStatus(env, true);
     if (request.method === "POST" && path === "/api/status/ingest") return ingestStatus(request, env);
     if (request.method === "GET" && path === "/api/bans") return getBans(env);
     if (request.method === "POST" && path === "/api/bans/ingest") return ingestBan(request, env);

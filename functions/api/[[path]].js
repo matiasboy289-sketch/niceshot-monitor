@@ -593,6 +593,31 @@ export async function onRequest(context) {
     context.request.url
   );
 
+  // MATCHMAKING — same-origin proxy; only dedicated Steam cookies are forwarded.
+  if (from.pathname.startsWith("/api/matchmaking/")) {
+    const action = from.pathname.slice("/api/matchmaking/".length);
+    const method = context.request.method;
+    const allowed = method === "GET" ? ["login","callback","status"] :
+      method === "POST" ? ["join","leave","accept","logout"] : [];
+    if (!allowed.includes(action)) return new Response("Not found", {status:404});
+    if (method === "POST" && context.request.headers.get("origin") !== "https://niceshot-monitor.pages.dev")
+      return new Response(JSON.stringify({error:"Origen inválido"}), {status:403,headers:{"content-type":"application/json","cache-control":"no-store"}});
+    const cookies = (context.request.headers.get("cookie") || "").split(";")
+      .map(s => s.trim()).filter(s => /^(nsmm_session|nsmm_state)=[A-Za-z0-9_.-]{1,1024}$/.test(s)).join("; ");
+    try {
+      const upstream = "https://xxlwdydzjwxxsvczgzos.supabase.co/functions/v1/nicesv-matchmaking/" + action + from.search;
+      const response = await fetch(upstream, {method,redirect:"manual",signal:AbortSignal.timeout(22000),
+        headers:{"cookie":cookies,"origin":context.request.headers.get("origin") || ""}});
+      const headers = new Headers({"cache-control":"no-store","x-content-type-options":"nosniff"});
+      for (const key of ["content-type","location","set-cookie"]) {
+        if(response.headers.has(key)) headers.set(key,response.headers.get(key));
+      }
+      return new Response(response.body,{status:response.status,headers});
+    } catch {
+      return new Response(JSON.stringify({error:"Sala temporalmente no disponible"}),{status:503,headers:{"content-type":"application/json","cache-control":"no-store"}});
+    }
+  }
+
   // DEMOS NICE + CHERRY
 
   if (
@@ -639,6 +664,7 @@ export async function onRequest(context) {
       ? {
           ...(plugin?.online ? plugin : {}),
           ...a2s,
+          ...((!plugin?.online || plugin.map !== a2s.map) ? {match_info: undefined} : {}),
           source: "A2S"
         }
       : plugin?.online
@@ -662,44 +688,25 @@ export async function onRequest(context) {
     );
   }
 
-  // STATUS CHERRY CLUBS
-
-  if (
-    from.pathname === "/api/status/cherryclubs" &&
-    context.request.method === "GET"
-  ) {
-    try {
-      const response = await fetch(
-        "https://niceshot-monitor.onrender.com/api/status/cherryclubs",
-        {
-          signal: AbortSignal.timeout(25000)
-        }
-      );
-
-      return new Response(response.body, {
-        status: response.status,
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "no-store"
-        }
-      });
-
-    } catch {
-      return new Response(
-        JSON.stringify({
-          online: false,
-          address: "38.7.197.74:27078",
-          error:
-            "Monitor CherryClubs temporalmente no disponible"
-        }),
-        {
-          status: 503,
-          headers: {
-            "Content-Type": "application/json"
-          }
-        }
-      );
-    }
+  // STATUS CHERRY CLUBS — A2S remains the primary source, plugin is optional.
+  if (from.pathname === "/api/status/cherryclubs" && context.request.method === "GET") {
+    const read = async target => {
+      try {
+        const response = await fetch(target, {signal: AbortSignal.timeout(25000)});
+        return response.ok ? await response.json() : null;
+      } catch { return null; }
+    };
+    const [a2s, plugin] = await Promise.all([
+      read("https://niceshot-monitor.onrender.com/api/status/cherryclubs"),
+      read(origin + "/api/status/cherryclubs")
+    ]);
+    const data = a2s?.online
+      ? {...(plugin?.online && plugin.address === "38.7.197.74:27078" ? plugin : {}), ...a2s,
+        ...((!plugin?.online || plugin.map !== a2s.map || plugin.address !== "38.7.197.74:27078") ? {match_info: undefined} : {}), source:"A2S"}
+      : plugin?.online && plugin.address === "38.7.197.74:27078" ? plugin
+      : {...(a2s || {}), online:false, address:"38.7.197.74:27078",
+        error:"Sin respuesta A2S ni del plugin; no confirma que el servidor esté apagado."};
+    return new Response(JSON.stringify(data), {headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
   }
 
   // STEAM AVATAR REDIRECT

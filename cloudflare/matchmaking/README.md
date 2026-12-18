@@ -1,0 +1,8 @@
+# NICE SV Matchmaking beta
+
+The public page at /matchmaking uses Steam OpenID, a signed HTTP-only session, and one 8-player transactional queue. Only authenticated users can join, leave or confirm. There is no automatic server reservation, RCON, or Confogl command. A match assigns four players to each team for 5 minutes. Steam IDs are not returned to other participants. The public status returns aggregate counts. The lobby lives in an isolated schema and the RPCs can only be called by service_role. Never commit secrets.
+
+The Edge Function nicesv-matchmaking is deployed with verify_jwt=false because it verifies the Steam OpenID response and session itself. The production Cloudflare Pages proxy forwards only the dedicated cookies. Update SITE in index.ts and the Pages proxy if the public domain changes. Test login from production before promoting the beta.
+
+## Additional telemetry
+The existing worker and SourceMod reporter sources were extended compatibly with optional match_info (engine mode, Confogl name if present, human team counts, tv_enable and tv_autorecord settings). The production Worker is a separate deployment: redeploy it from cloudflare/worker.js with existing bindings/secrets, compile the reporter with SourceMod 1.12 + SteamWorks.inc, and install on both servers (nicesv_cf_server nice or cherry, respectively). Keep each existing local token and endpoint. The UI distinguishes enabled TV from recording. Actual SourceTV recording state, duration and campaign scores require a validated telemetry source; unreported fields remain "No informado". There is no automated command to restart or reserve either server.

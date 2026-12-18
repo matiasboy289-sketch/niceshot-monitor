@@ -16,7 +16,7 @@ public Plugin myinfo =
     name = "NICE SV | Cloudflare Server Monitor",
     author = "NICE SV",
     description = "Reports L4D2 status to the NICE SV Cloudflare Worker",
-    version = "1.1.0",
+    version = "1.2.0",
     url = "https://github.com/matiasboy289-sketch/niceshot-monitor"
 };
 
@@ -24,12 +24,14 @@ ConVar g_cEnable;
 ConVar g_cURL;
 ConVar g_cToken;
 ConVar g_cInterval;
+ConVar g_cServer;
 Handle g_hTimer = null;
 Handle g_hRequest = null;
 float g_fSent = 0.0;
 
 public void OnPluginStart()
 {
+    g_cServer = CreateConVar("nicesv_cf_server", "nice", "Status identity: nice or cherry", FCVAR_PROTECTED);
     g_cEnable = CreateConVar("nicesv_cf_enable", "0", "Enable Cloudflare monitor reporting", FCVAR_NOTIFY, true, 0.0, true, 1.0);
     g_cURL = CreateConVar("nicesv_cf_url", "https://niceshot-api.matiasboy289.workers.dev/api/status/ingest", "Cloudflare Worker status ingest endpoint", FCVAR_PROTECTED);
     g_cToken = CreateConVar("nicesv_cf_token", "", "Shared secret; configure locally, never commit", FCVAR_PROTECTED);
@@ -146,6 +148,41 @@ void SendReport()
     JsonEscape(map, escapedMap, sizeof(escapedMap));
     strcopy(game, sizeof(game), "Left 4 Dead 2");
 
+    char server[16], gameMode[64], escapedMode[128], matchName[80], escapedMatch[160];
+    g_cServer.GetString(server, sizeof(server));
+    if (!StrEqual(server, "nice") && !StrEqual(server, "cherry"))
+    {
+        LogError("[NICE SV] nicesv_cf_server must be nice or cherry");
+        return;
+    }
+    ConVar modeCvar = FindConVar("mp_gamemode");
+    if (modeCvar != null) modeCvar.GetString(gameMode, sizeof(gameMode));
+    JsonEscape(gameMode, escapedMode, sizeof(escapedMode));
+    ConVar matchCvar = FindConVar("confogl_match_name");
+    if (matchCvar != null) matchCvar.GetString(matchName, sizeof(matchName));
+    JsonEscape(matchName, escapedMatch, sizeof(escapedMatch));
+    int survivors = 0, infected = 0, spectators = 0;
+    for (int i = 1; i <= MaxClients; i++)
+    {
+        if (!IsClientInGame(i) || IsFakeClient(i)) continue;
+        switch (GetClientTeam(i))
+        {
+            case 1: spectators++;
+            case 2: survivors++;
+            case 3: infected++;
+        }
+    }
+    char tvFields[96];
+    tvFields[0] = '\0';
+    ConVar tv = FindConVar("tv_enable");
+    ConVar autoRecord = FindConVar("tv_autorecord");
+    if (tv != null) FormatEx(tvFields, sizeof(tvFields), ",\"tv_enabled\":%s", tv.BoolValue ? "true" : "false");
+    if (autoRecord != null)
+    {
+        char extra[48];
+        FormatEx(extra, sizeof(extra), ",\"tv_autorecord\":%s", autoRecord.BoolValue ? "true" : "false");
+        StrCat(tvFields, sizeof(tvFields), extra);
+    }
     char body[16384];
     FormatEx(body, sizeof(body),
         "{\"name\":\"%s\",\"map\":\"%s\",\"game\":\"%s\",\"players\":0,\"max_players\":%d,\"bots\":0,\"player_list\":[",
@@ -165,13 +202,16 @@ void SendReport()
             int secs = RoundToFloor(GetClientTime(i));
             FormatEx(addition, sizeof(addition), "%s{\"name\":\"%s\",\"score\":0,\"seconds\":%d}",
                 (count > 0 ? "," : ""), escaped, secs);
-            if (strlen(body) + strlen(addition) + 8 >= sizeof(body))
+            if (strlen(body) + strlen(addition) + 600 >= sizeof(body))
                 break;
             StrCat(body, sizeof(body), addition);
             count++;
         }
     }
-    StrCat(body, sizeof(body), "]}");
+    char details[600];
+    FormatEx(details, sizeof(details), "],\"server\":\"%s\",\"match_info\":{\"game_mode\":\"%s\",\"config\":\"%s\",\"survivors\":%d,\"infected\":%d,\"spectators\":%d%s}}",
+        server, escapedMode, escapedMatch, survivors, infected, spectators, tvFields);
+    StrCat(body, sizeof(body), details);
     // Replace the placeholder fields without rebuilding the player list.
     char prefix[512], replacement[512];
     FormatEx(prefix, sizeof(prefix),
