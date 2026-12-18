@@ -10,7 +10,7 @@ const hex = (buf: ArrayBuffer) => Array.from(new Uint8Array(buf), x=>x.toString(
 const ttl = () => Math.floor(Date.now()/1000);
 const cookie = (name:string,value:string,age:number) => name+'='+value+'; Path='+PREFIX+'; Max-Age='+age+'; Secure; HttpOnly; SameSite=Lax';
 function readCookie(req:Request,name:string) {
- const cookies = req.headers.get('x-nsmm-cookie') || req.headers.get('cookie') || '';
+ const cookies = req.headers.get('cookie') || '';
  return cookies.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1)||'';
 }
 async function sign(payload: Record<string,unknown>) {
@@ -30,13 +30,13 @@ async function verify(raw:string,kind:string) {
  }catch{return null}
 }
 const json=(data:unknown,status=200)=> new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'}});
-const redirect=(url:string,c?:string)=>new Response(null,{status:303,headers:{location:url,'cache-control':'no-store',...(c?{'set-cookie':c,'x-nsmm-set-cookie':c}:{})}});
+const redirect=(url:string,c?:string)=>new Response(null,{status:303,headers:{location:url,'cache-control':'no-store',...(c?{'set-cookie':c}:{})}});
 async function rpc(name:string,body:Record<string,unknown>) {
  const r=await fetch(DB+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SECRET,Authorization:'Bearer '+SECRET,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
  if(!r.ok)throw Error('database failure');
  return await r.json();
 }
-Deno.serve(async req=>{
+async function handle(req:Request){
  try {
   if(!SECRET||!DB)return json({error:'Servicio temporalmente no disponible'},503);
   const url=new URL(req.url);
@@ -85,10 +85,32 @@ Deno.serve(async req=>{
    if(!user)return json({error:'Inicia sesión con Steam'},401);
    if(action==='logout'){
     await rpc('nicesv_mm_action',{p_user:user,p_action:'leave'});
-    return new Response(JSON.stringify({ok:true}),{headers:{'content-type':'application/json','cache-control':'no-store','set-cookie':cookie('nsmm_session','',0),'x-nsmm-set-cookie':cookie('nsmm_session','',0)}});
+    return new Response(JSON.stringify({ok:true}),{headers:{'content-type':'application/json','cache-control':'no-store','set-cookie':cookie('nsmm_session','',0)}});
    }
    return json(await rpc('nicesv_mm_action',{p_user:user,p_action:action}));
   }
   return json({error:'Ruta no disponible'},404);
  } catch (err) {console.warn('matchmaking request failed: '+(err instanceof Error?err.name:'unknown'));return json({error:'Servicio temporalmente no disponible'},503)}
+}
+
+Deno.serve(async req=>{
+ const url=new URL(req.url);
+ if(url.pathname.split('/').filter(Boolean).pop()!=='transport') return handle(req);
+ if(req.method!=='POST')return json({error:'Método no permitido'},405);
+ try {
+  // A server-to-server envelope avoids an intermediary dropping Cookie/Set-Cookie.
+  // Tokens never enter the Pages frontend JSON or a redirect URL.
+  const raw=await req.text();
+  if(raw.length>16384)return json({error:'Solicitud demasiado grande'},413);
+  const p=JSON.parse(raw);
+  const allowed=['login','callback','status','join','leave','accept','logout'];
+  if(!allowed.includes(p.action))return json({error:'Ruta no disponible'},404);
+  const method=['login','callback','status'].includes(p.action)?'GET':'POST';
+  const search=typeof p.query==='string'&&p.query.startsWith('?')&&p.query.length<8192?p.query:'';
+  const cookies=typeof p.cookies==='string'?p.cookies.split(';').map((x:string)=>x.trim()).filter((x:string)=>/^(nsmm_session|nsmm_state)=[A-Za-z0-9_.-]{1,1024}$/.test(x)).join('; '):'';
+  const synthetic=new Request('https://internal.invalid/matchmaking/'+p.action+search,{method,headers:{cookie:cookies,origin:typeof p.origin==='string'?p.origin:''}});
+  const response=await handle(synthetic);
+  const data=response.headers.get('content-type')?.includes('application/json')?await response.json():null;
+  return json({status:response.status,location:response.headers.get('location'),set_cookie:response.headers.get('set-cookie'),data});
+ } catch {return json({error:'Transporte no disponible'},503)}
 });
