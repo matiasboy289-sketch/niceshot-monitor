@@ -51,7 +51,8 @@ const CHERRY_STEAM_KEYS = [
 async function demoOrigin(
   path,
   host = "38.7.197.74",
-  port = 25580
+  port = 25580,
+  listTimeout = 0
 ) {
   const socket = connect({
     hostname: host,
@@ -68,7 +69,7 @@ async function demoOrigin(
       timer = setTimeout(() => {
         socket.close().catch(() => {});
         reject(Error("Origin timeout"));
-      }, 10000);
+      }, listTimeout || 10000);
     });
 
     await Promise.race([
@@ -76,14 +77,14 @@ async function demoOrigin(
       timeout
     ]);
 
-    await writer.write(
+    await Promise.race([writer.write(
       new TextEncoder().encode(
         "GET " + path +
         " HTTP/1.1\r\n" +
         "Host: " + host + "\r\n" +
         "Connection: close\r\n\r\n"
       )
-    );
+    ), timeout]);
 
     writer.releaseLock();
 
@@ -146,7 +147,7 @@ async function demoOrigin(
       throw Error("Invalid origin response");
     }
 
-    clearTimeout(timer);
+    if (!listTimeout) clearTimeout(timer);
 
     let remaining = length;
     let first = bytes.slice(end + 4);
@@ -159,6 +160,7 @@ async function demoOrigin(
       async pull(controller) {
         try {
           if (remaining === 0) {
+            clearTimeout(timer);
             controller.close();
             await socket.close();
             return;
@@ -170,7 +172,7 @@ async function demoOrigin(
             value = first;
             first = new Uint8Array(0);
           } else {
-            const r = await reader.read();
+            const r = await (listTimeout ? Promise.race([reader.read(), timeout]) : reader.read());
 
             if (r.done) {
               throw Error("Truncated demo");
@@ -190,16 +192,19 @@ async function demoOrigin(
           }
 
           if (remaining === 0) {
+            clearTimeout(timer);
             controller.close();
             await socket.close();
           }
         } catch (e) {
+          clearTimeout(timer);
           controller.error(e);
           await socket.close().catch(() => {});
         }
       },
 
       cancel() {
+        clearTimeout(timer);
         return socket.close();
       }
     });
@@ -247,74 +252,56 @@ async function demoAPI(context, from) {
 
       const results = await Promise.all(
         servers.map(async server => {
-          try {
-            const config = DEMO_SERVERS[server];
-
-            const r = await demoOrigin(
-              "/list",
-              config.host,
-              config.port
-            );
-
-            if (
-              r.status !== 200 ||
-              r.length > 1000000
-            ) {
-              await r.body.cancel();
-              throw Error("List unavailable");
-            }
-
-            const list = await new Response(
-              r.body
-            ).json();
-
-            if (!Array.isArray(list)) {
-              throw Error("Invalid list");
-            }
-
-            const demos = list.flatMap(d => {
-              if (
-                !d ||
-                typeof d.name !== "string"
-              ) {
-                return [];
+          const config = DEMO_SERVERS[server];
+          const cacheKey = new Request(new URL("/api/demo-archive-cache-v1/" + server, context.request.url));
+          let reason = "connection";
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+              const r = await demoOrigin("/list", config.host, config.port, 6500);
+              if (r.status !== 200 || r.length > 1000000) {
+                await r.body.cancel();
+                throw Error("List unavailable");
               }
-
-              const m = demoName.exec(d.name);
-
-              if (!m) {
-                return [];
-              }
-
-              return [{
-                server,
-                name: d.name,
-                date:
-                  m[1] + "-" +
-                  m[2] + "-" +
-                  m[3],
-                time:
-                  m[4] + ":" +
-                  m[5],
-                map: m[6],
-                size: d.size,
-                modified: d.modified
-              }];
-            });
-
-            return {
-              server,
-              online: true,
-              demos
-            };
-
-          } catch {
-            return {
-              server,
-              online: false,
-              demos: []
-            };
+              const list = await new Response(r.body).json();
+              if (!Array.isArray(list)) throw Error("Invalid list");
+              const demos = list.flatMap(d => {
+                if (!d || typeof d.name !== "string") return [];
+                const m = demoName.exec(d.name);
+                if (!m) return [];
+                return [{
+                  server, name: d.name,
+                  date: m[1] + "-" + m[2] + "-" + m[3],
+                  time: m[4] + ":" + m[5],
+                  map: m[6], size: d.size, modified: d.modified
+                }];
+              });
+              // Save only a confirmed successful listing; never cache a failed response.
+              try {
+                context.waitUntil(caches.default.put(cacheKey, new Response(JSON.stringify(demos), {
+                  headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" }
+                })).catch(() => {}));
+              } catch {}
+              return { server, online: true, demos };
+            } catch (error) {
+              const message = String(error?.message || error);
+              reason = /timeout/i.test(message) ? "timeout" :
+                /incomplete header|truncated/i.test(message) ? "incomplete_response" :
+                /invalid|unexpected|JSON|List unavailable/i.test(message) ? "invalid_response" :
+                "connection";
+              if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 350));
+            }
           }
+          // Keep the last valid catalog visible if the archive is temporarily unreachable.
+          // Its availability is still marked offline, and downloads require the origin.
+          let demos = [];
+          try {
+            const cached = await caches.default.match(cacheKey);
+            if (cached) {
+              const previous = await cached.json();
+              if (Array.isArray(previous)) demos = previous;
+            }
+          } catch {}
+          return { server, online: false, demos, reason };
         })
       );
 
@@ -326,6 +313,7 @@ async function demoAPI(context, from) {
 
       return json({
         demos,
+        errors: Object.fromEntries(results.filter(r => !r.online).map(r => [r.server, r.reason])),
         servers: {
           nice: results.find(
             r => r.server === "nice"
