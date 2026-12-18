@@ -593,62 +593,11 @@ export async function onRequest(context) {
     context.request.url
   );
 
-  // MATCHMAKING — same-origin proxy; only dedicated Steam cookies are forwarded.
-  if (from.pathname.startsWith("/api/matchmaking/")) {
-    const action = from.pathname.slice("/api/matchmaking/".length);
-    const method = context.request.method;
-    const allowed = method === "GET" ? ["login","callback","status"] :
-      method === "POST" ? ["join","leave","accept","logout"] : [];
-    if (!allowed.includes(action)) return new Response("Not found", {status:404});
-    if (method === "POST" && context.request.headers.get("origin") !== "https://niceshot-monitor.pages.dev")
-      return new Response(JSON.stringify({error:"Origen inválido"}), {status:403,headers:{"content-type":"application/json","cache-control":"no-store"}});
-    const cookies = (context.request.headers.get("cookie") || "").split(";")
-      .map(s => s.trim()).filter(s => /^(nsmm_session|nsmm_state)=[A-Za-z0-9_.-]{1,1024}$/.test(s)).join("; ");
-    try {
-      const target=new URL("https://xxlwdydzjwxxsvczgzos.supabase.co/functions/v1/nicesv-matchmaking/"+action+from.search);
-      const reqHeaders={"cookie":cookies,"x-nicesv-mm-cookie":cookies,"origin":context.request.headers.get("origin")||""};
-      // Ordinary status and queue operations use the established endpoints.
-      if(action!=="login"&&action!=="callback"){
-        const r=await fetch(target.href,{method,redirect:"manual",headers:reqHeaders,signal:AbortSignal.timeout(22000)});
-        const h=new Headers({"content-type":"application/json","cache-control":"private, no-store","x-content-type-options":"nosniff"});
-        if(action==="logout")h.set("set-cookie","nsmm_session=; Path=/api/matchmaking; Max-Age=0; Secure; HttpOnly; SameSite=Lax");
-        return new Response(r.body,{status:r.status,headers:h});
-      }
-      target.searchParams.set("mm_transport","1");
-      const response=await fetch(target.href,{method,redirect:"manual",headers:reqHeaders,signal:AbortSignal.timeout(22000)});
-      let envelope;
-      if(response.status===303){
-        envelope={status:303,location:response.headers.get("location"),set_cookie:response.headers.get("set-cookie")||response.headers.get("x-nicesv-mm-set-cookie")};
-      }else{
-        if(!response.ok)throw Error("upstream");
-        envelope=await response.json();
-      }
-      const headers=new Headers({"cache-control":"private, no-store","x-content-type-options":"nosniff"});
-      const status=Number(envelope.status);
-      if(![200,303,400,401,403,404,405,409,413,429,500,503].includes(status))throw Error("status");
-      if(status===303){
-        const dest=new URL(envelope.location);
-        const valid=action==="login" ? dest.origin==="https://steamcommunity.com"&&dest.pathname==="/openid/login" :
-          action==="callback"&&dest.origin==="https://niceshot-monitor.pages.dev"&&dest.pathname==="/matchmaking";
-        if(!valid)throw Error("redirect");
-        headers.set("location",dest.href);
-      }
-      const signedCookie=typeof envelope.set_cookie==="string"?envelope.set_cookie:"";
-      const match=/^(nsmm_state|nsmm_session)=([A-Za-z0-9_.-]{0,1024}); Path=\/api\/matchmaking; Max-Age=(\d+); Secure; HttpOnly; SameSite=Lax$/.exec(signedCookie);
-      if(match&&((action==="login"&&match[1]==="nsmm_state")||
-        (["callback","logout"].includes(action)&&match[1]==="nsmm_session"))){
-        const age=Math.min(Number(match[3]),match[1]==="nsmm_state"?600:21600);
-        headers.set("set-cookie",match[1]+"="+match[2]+"; Path=/api/matchmaking; Max-Age="+age+"; Secure; HttpOnly; SameSite=Lax");
-      }
-      if(status===303){
-        if(action==="login"&&!headers.has("set-cookie"))throw Error("no state cookie");
-        return new Response(null,{status,headers});
-      }
-      headers.set("content-type","application/json");
-      return new Response(JSON.stringify(envelope.data??{error:"Respuesta no disponible"}),{status,headers});
-    } catch {
-      return new Response(JSON.stringify({error:"Sala temporalmente no disponible"}),{status:503,headers:{"content-type":"application/json","cache-control":"no-store"}});
-    }
+  // Matchmaking was retired. Do not proxy old authentication or queue routes.
+  if (from.pathname === "/api/matchmaking" || from.pathname.startsWith("/api/matchmaking/")) {
+    return new Response(JSON.stringify({error:"Matchmaking deshabilitado"}), {
+      status:410, headers:{"content-type":"application/json","cache-control":"no-store"}
+    });
   }
 
   // DEMOS NICE + CHERRY
