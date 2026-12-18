@@ -96,13 +96,14 @@ async function handle(req:Request){
 Deno.serve(async req=>{
  const url=new URL(req.url);
  if(url.pathname.split('/').filter(Boolean).pop()!=='transport') return handle(req);
- if(req.method!=='POST')return json({error:'Método no permitido'},405);
+ if(!['GET','POST'].includes(req.method))return json({error:'Método no permitido'},405);
  try {
   // A server-to-server envelope avoids an intermediary dropping Cookie/Set-Cookie.
   // Tokens never enter the Pages frontend JSON or a redirect URL.
-  const raw=await req.text();
+  const raw=req.method==='POST'?await req.text():'';
   if(raw.length>16384)return json({error:'Solicitud demasiado grande'},413);
-  const p=JSON.parse(raw);
+  const p=req.method==='POST'?JSON.parse(raw):{action:url.searchParams.get('action'),query:url.searchParams.get('query'),cookies:req.headers.get('x-nicesv-mm-cookie')||'',origin:''};
+  if(req.method==='GET'&&!['login','callback','status'].includes(p.action))return json({error:'Método no permitido'},405);
   const allowed=['login','callback','status','join','leave','accept','logout'];
   if(!allowed.includes(p.action))return json({error:'Ruta no disponible'},404);
   const method=['login','callback','status'].includes(p.action)?'GET':'POST';
