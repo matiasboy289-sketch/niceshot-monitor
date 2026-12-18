@@ -606,8 +606,11 @@ export async function onRequest(context) {
       .map(s => s.trim()).filter(s => /^(nsmm_session|nsmm_state)=[A-Za-z0-9_.-]{1,1024}$/.test(s)).join("; ");
     try {
       const upstream = "https://xxlwdydzjwxxsvczgzos.supabase.co/functions/v1/nicesv-matchmaking/transport";
-      const response = await fetch(upstream,{method:"POST",redirect:"error",signal:AbortSignal.timeout(22000),
-        headers:{"content-type":"application/json"},body:JSON.stringify({action,query:from.search,cookies,origin:context.request.headers.get("origin") || ""})});
+      const target=new URL(upstream);
+      if(method==="GET"){target.searchParams.set("action",action);target.searchParams.set("query",from.search);}
+      const response = await fetch(target.href,method==="GET"?
+        {method:"GET",redirect:"error",signal:AbortSignal.timeout(22000),headers:{"x-nicesv-mm-cookie":cookies}}:
+        {method:"POST",redirect:"error",signal:AbortSignal.timeout(22000),headers:{"content-type":"application/json"},body:JSON.stringify({action,query:from.search,cookies,origin:context.request.headers.get("origin") || ""})});
       if(!response.ok)throw Error("upstream");
       const envelope=await response.json();
       const headers=new Headers({"cache-control":"private, no-store","x-content-type-options":"nosniff"});
