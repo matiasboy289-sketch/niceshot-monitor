@@ -69,34 +69,7 @@ footer{border-color:#ffffff25;color:#888}
 @media(max-width:720px){.links{gap:13px}.music-layout{grid-template-columns:1fr}}
 
 </style>
-<style id="nice-shared-vivid-sections">
-/* NICE SV — identidad visual compartida para páginas interiores.
-   Refuerza contraste y luminosidad sin reemplazar acentos propios de cada sección. */
-:root{--ns-electric:#24c8ff;--ns-cyan:#69e8ff;--ns-blue:#438bff;--ns-violet:#ad82ff;--ns-mint:#53e6ce}
-html body{color:#f4f8ff}
-html body h1,html body header h1,html body .heading h2,html body .section-head h2{ text-shadow:0 0 22px #168bff45}
-html body header h1 span,html body .heading h2 span{ text-shadow:0 0 20px #36caff66}
-html body :where(.eyebrow,.section-tag,.label,.subtitle-tag){text-shadow:0 0 12px #21bfff55}
-html body :where(a,button):focus-visible{outline-color:#71e7ff!important}
-html body :where(.panel,.card,.feature,.benefit,.notice,.faq details,.plan,.vip-member,.vip-feature,.vip-contact-card,.command-card,.music-panel,.music-frame,.guide-step,.servercard,.replay-stat,.replay-feature,.catalog-guide,.catalog-feature){
- box-shadow:0 12px 34px #0007,0 0 18px #168bff18;
-}
-html body :where(.panel,.card,.feature,.benefit,.notice,.faq details,.vip-member,.vip-feature,.vip-contact-card,.command-card,.music-panel,.music-frame,.guide-step,.servercard,.replay-feature,.catalog-guide,.catalog-feature){
- border-color:color-mix(in srgb,var(--ns-electric) 36%,transparent);
-}
-html body :where(.panel,.card,.feature,.benefit,.notice,.faq details,.vip-member,.vip-feature,.vip-contact-card,.command-card,.music-panel,.guide-step,.servercard,.replay-feature,.catalog-guide,.catalog-feature):hover{
- border-color:#65ddff!important;box-shadow:0 15px 38px #0008,0 0 25px #168bff35;
-}
-html body :where(.btn,.button,.navcta,.guide-btn,.guide-close){
- filter:saturate(1.2);
-}
-html body :where(.btn:hover,.button:hover,.navcta:hover,.guide-btn:hover,.guide-close:hover){
- box-shadow:0 0 24px #35bfff55;
-}
-html body main a:not(.btn):not(.button),html body .content a:not(.btn):not(.button){text-decoration-color:#55d9ff88}
-html body footer{border-color:#45bfff40}
-@media(prefers-reduced-motion:reduce){html body :where(.panel,.card,.feature,.benefit,.notice,.faq details,.vip-member,.vip-feature,.vip-contact-card,.command-card,.music-panel,.music-frame,.guide-step,.servercard,.replay-feature,.catalog-guide,.catalog-feature){transition:none!important}}
-</style><style id="nice-autoexec-cyberpunk">
+<style id="nice-autoexec-cyberpunk">
 /* AUTOEXEC — Cyberpunk neon treatment */
 :root{--bg:#05020d;--panel:#0c1024;--panel2:#11132d;--line:#20e8ff77;--blue:#19e6ff;--cyan:#ff4fd8;--text:#f4f7ff;--muted:#b8b5d8;--green:#a7ffef}
 html{scroll-behavior:smooth}
@@ -183,22 +156,22 @@ footer{border-color:#25eaff55;color:#a7a6c9}
  </div>
 </nav>
 <style id="nice-shared-topnav-style">
-.nice-shared-topnav{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:clamp(12px,2vw,30px);width:100%;box-sizing:border-box;padding:12px clamp(14px,3vw,34px);background:rgba(4,9,27,.94);border-bottom:1px solid rgba(0,234,255,.42);box-shadow:0 7px 26px rgba(0,0,0,.3),0 0 20px rgba(0,190,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.nice-shared-topnav .nice-nav-brand{flex:0 0 auto;color:#fff!important;text-decoration:none!important;font-weight:950;letter-spacing:.08em;font-size:18px;text-shadow:0 0 10px #00cfff}
-.nice-shared-topnav .nice-nav-brand b{color:#00eaff}
-.nice-shared-topnav .nice-nav-items{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.5vw,22px);flex:1;min-width:0}
-.nice-shared-topnav .nice-nav-items a{display:inline-block;white-space:nowrap;text-decoration:none!important;font-size:clamp(11px,.88vw,13px);font-weight:900;letter-spacing:.015em;opacity:1!important;transition:filter .18s ease,transform .18s ease}
-.nice-shared-topnav [data-section="servers"]{color:#00eaff!important;text-shadow:0 0 5px #00eaff,0 0 13px #00aaff}
-.nice-shared-topnav [data-section="maps"]{color:#c49aff!important;text-shadow:0 0 5px #b66cff,0 0 13px #8a35ff}
-.nice-shared-topnav [data-section="demos"]{color:#ff527e!important;text-shadow:0 0 5px #ff527e,0 0 13px #ff1f65}
-.nice-shared-topnav [data-section="gallery"]{color:#65bdff!important;text-shadow:0 0 5px #65bdff,0 0 13px #168bff}
-.nice-shared-topnav [data-section="bans"]{color:#ff9655!important;text-shadow:0 0 5px #ff9655,0 0 13px #ff6a22}
-.nice-shared-topnav [data-section="faq"]{color:#fff!important;text-shadow:0 0 5px #fff,0 0 13px #9cbcff}
-.nice-shared-topnav [data-section="vip"]{color:#ffdb45!important;text-shadow:0 0 5px #ffdb45,0 0 13px #ff9d00}
-.nice-shared-topnav [data-section="admin"]{color:#a5afff!important;text-shadow:0 0 5px #a5afff,0 0 13px #6d6dff}
-.nice-shared-topnav [data-section="autoexec"]{color:#42ffd2!important;text-shadow:0 0 5px #42ffd2,0 0 13px #00bfa5}
-.nice-shared-topnav .nice-nav-items a:hover{filter:brightness(1.5)!important;transform:translateY(-1px)}
-@media(max-width:900px){.nice-shared-topnav{align-items:flex-start;flex-direction:column;gap:8px;padding:10px 14px}.nice-shared-topnav .nice-nav-items{width:100%;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;padding:4px 0 7px;gap:18px}.nice-shared-topnav .nice-nav-items a{font-size:12px}.nice-shared-topnav .nice-nav-items::-webkit-scrollbar{height:3px}.nice-shared-topnav .nice-nav-items::-webkit-scrollbar-thumb{background:#00cfff88;border-radius:9px}}
+.nice-shared-topnav{position:sticky;top:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 24px;width:100%;box-sizing:border-box;padding:12px clamp(14px,2.5vw,30px);background:rgba(4,9,27,.96);border-bottom:1px solid rgba(0,234,255,.55);box-shadow:0 7px 26px rgba(0,0,0,.3),0 0 24px rgba(0,190,255,.2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.nice-shared-topnav .nice-nav-brand{flex:0 0 auto;color:#fff!important;-webkit-text-fill-color:#fff!important;text-decoration:none!important;font-weight:950;letter-spacing:.08em;font-size:18px;text-shadow:0 0 4px #fff,0 0 12px #00cfff,0 0 22px #00cfff}
+.nice-shared-topnav .nice-nav-brand b{color:#00eaff!important;-webkit-text-fill-color:#00eaff!important;text-shadow:0 0 5px #00eaff,0 0 15px #00eaff}
+.nice-shared-topnav .nice-nav-items{display:flex;align-items:center;justify-content:center;flex:1 1 760px;min-width:0;flex-wrap:wrap;gap:10px clamp(12px,1.45vw,22px)}
+.nice-shared-topnav .nice-nav-items a{display:inline-block;white-space:nowrap;text-decoration:none!important;font-size:clamp(11px,.88vw,13px);font-weight:950;letter-spacing:.015em;opacity:1!important;filter:brightness(1.22) saturate(1.3)!important;-webkit-text-fill-color:currentColor;transition:filter .18s ease,transform .18s ease}
+.nice-shared-topnav [data-section="servers"]{color:#00eaff!important;-webkit-text-fill-color:#00eaff!important;text-shadow:0 0 2px #fff9,0 0 7px #00eaff,0 0 16px #00eaff,0 0 28px #00aaff}
+.nice-shared-topnav [data-section="maps"]{color:#c49aff!important;-webkit-text-fill-color:#c49aff!important;text-shadow:0 0 2px #fff8,0 0 7px #c49aff,0 0 16px #a34dff,0 0 28px #8a35ff}
+.nice-shared-topnav [data-section="demos"]{color:#ff527e!important;-webkit-text-fill-color:#ff527e!important;text-shadow:0 0 2px #fff8,0 0 7px #ff527e,0 0 16px #ff1f65,0 0 28px #ff1f65}
+.nice-shared-topnav [data-section="gallery"]{color:#65bdff!important;-webkit-text-fill-color:#65bdff!important;text-shadow:0 0 2px #fff8,0 0 7px #65bdff,0 0 16px #168bff,0 0 28px #168bff}
+.nice-shared-topnav [data-section="bans"]{color:#ff9655!important;-webkit-text-fill-color:#ff9655!important;text-shadow:0 0 2px #fff8,0 0 7px #ff9655,0 0 16px #ff6a22,0 0 28px #ff6a22}
+.nice-shared-topnav [data-section="faq"]{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 0 2px #fff,0 0 8px #fff,0 0 18px #b7caff,0 0 28px #8faaff}
+.nice-shared-topnav [data-section="vip"]{color:#ffdb45!important;-webkit-text-fill-color:#ffdb45!important;text-shadow:0 0 2px #fff8,0 0 7px #ffdb45,0 0 16px #ff9d00,0 0 28px #ff9d00}
+.nice-shared-topnav [data-section="admin"]{color:#a5afff!important;-webkit-text-fill-color:#a5afff!important;text-shadow:0 0 2px #fff8,0 0 7px #a5afff,0 0 16px #6d6dff,0 0 28px #6d6dff}
+.nice-shared-topnav [data-section="autoexec"]{color:#42ffd2!important;-webkit-text-fill-color:#42ffd2!important;text-shadow:0 0 2px #fff8,0 0 7px #42ffd2,0 0 16px #00bfa5,0 0 28px #00bfa5}
+.nice-shared-topnav .nice-nav-items a:hover{filter:brightness(1.55) saturate(1.5)!important;transform:translateY(-1px)}
+@media(max-width:900px){.nice-shared-topnav{align-items:stretch;flex-direction:column;gap:8px;padding:10px 14px}.nice-shared-topnav .nice-nav-items{width:100%;flex:1 1 auto;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;padding:6px 0 8px;gap:18px}.nice-shared-topnav .nice-nav-items a{font-size:12px}.nice-shared-topnav .nice-nav-items::-webkit-scrollbar{height:3px}.nice-shared-topnav .nice-nav-items::-webkit-scrollbar-thumb{background:#00cfffaa;border-radius:9px}}
 </style>
 
 
