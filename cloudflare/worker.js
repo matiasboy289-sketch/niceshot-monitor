@@ -39,7 +39,7 @@ function detectActiveMode(info = {}) {
   const explicit = safeString(info.mode, 80).trim();
   const config = safeString(info.config, 80).trim();
   const gameMode = safeString(info.game_mode, 80).trim();
-  const sourceText = normalizeModeText(explicit || config);
+  const sourceText = normalizeModeText(config || explicit);
   const rules = [
     ["Tank Run", "Cooperativo", /tank ?run|tankrun/],
     ["MultiCOOP 8", "Cooperativo", /multi ?coop(?: ?8)?|multi ?slots|multislots/],
@@ -70,9 +70,21 @@ function detectActiveMode(info = {}) {
     teamversus: ["Team Versus", "Versus"]
   };
   const fallback = generic[base];
-  return fallback
-    ? { label: fallback[0], category: fallback[1], source: "mp_gamemode", raw: gameMode }
-    : { label: "Modo sin identificar", category: "Pendiente de identificar", source: "none", raw: explicit || config || gameMode };
+  if (fallback) {
+    return { label: fallback[0], category: fallback[1], source: "mp_gamemode", raw: gameMode };
+  }
+
+  // Preserve every other named config instead of dropping custom modes.
+  if (config || explicit) {
+    const rawName = String(config || explicit).replace(/\\\\/g, "/").split("/").pop()
+      .replace(/\\.cfg$/i, "").replace(/[_-]+/g, " ").replace(/\\s+/g, " ").trim();
+    const label = rawName.replace(/\\b[a-z]/g, (letter) => letter.toUpperCase());
+    const category = /coop|campaign|survival/i.test(gameMode) ? "Cooperativo"
+      : /versus|scavenge/i.test(gameMode) ? "Versus competitivo" : "Modo personalizado";
+    return { label: label || "Modo personalizado", category, source: "config", raw: config || explicit };
+  }
+
+  return { label: "Modo sin identificar", category: "Pendiente de identificar", source: "none", raw: gameMode };
 }
 
 const steamValid = (value) => /^STEAM_[01]:[01]:[0-9]{1,16}$/.test(value);
