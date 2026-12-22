@@ -69,7 +69,34 @@ footer{border-color:#ffffff25;color:#888}
 @media(max-width:720px){.links{gap:13px}.music-layout{grid-template-columns:1fr}}
 
 </style>
-</head>
+<style id="nice-shared-vivid-sections">
+/* NICE SV — identidad visual compartida para páginas interiores.
+   Refuerza contraste y luminosidad sin reemplazar acentos propios de cada sección. */
+:root{--ns-electric:#24c8ff;--ns-cyan:#69e8ff;--ns-blue:#438bff;--ns-violet:#ad82ff;--ns-mint:#53e6ce}
+html body{color:#f4f8ff}
+html body h1,html body header h1,html body .heading h2,html body .section-head h2{ text-shadow:0 0 22px #168bff45}
+html body header h1 span,html body .heading h2 span{ text-shadow:0 0 20px #36caff66}
+html body :where(.eyebrow,.section-tag,.label,.subtitle-tag){text-shadow:0 0 12px #21bfff55}
+html body :where(a,button):focus-visible{outline-color:#71e7ff!important}
+html body :where(.panel,.card,.feature,.benefit,.notice,.faq details,.plan,.vip-member,.vip-feature,.vip-contact-card,.command-card,.music-panel,.music-frame,.guide-step,.servercard,.replay-stat,.replay-feature,.catalog-guide,.catalog-feature){
+ box-shadow:0 12px 34px #0007,0 0 18px #168bff18;
+}
+html body :where(.panel,.card,.feature,.benefit,.notice,.faq details,.vip-member,.vip-feature,.vip-contact-card,.command-card,.music-panel,.music-frame,.guide-step,.servercard,.replay-feature,.catalog-guide,.catalog-feature){
+ border-color:color-mix(in srgb,var(--ns-electric) 36%,transparent);
+}
+html body :where(.panel,.card,.feature,.benefit,.notice,.faq details,.vip-member,.vip-feature,.vip-contact-card,.command-card,.music-panel,.guide-step,.servercard,.replay-feature,.catalog-guide,.catalog-feature):hover{
+ border-color:#65ddff!important;box-shadow:0 15px 38px #0008,0 0 25px #168bff35;
+}
+html body :where(.btn,.button,.navcta,.guide-btn,.guide-close){
+ filter:saturate(1.2);
+}
+html body :where(.btn:hover,.button:hover,.navcta:hover,.guide-btn:hover,.guide-close:hover){
+ box-shadow:0 0 24px #35bfff55;
+}
+html body main a:not(.btn):not(.button),html body .content a:not(.btn):not(.button){text-decoration-color:#55d9ff88}
+html body footer{border-color:#45bfff40}
+@media(prefers-reduced-motion:reduce){html body :where(.panel,.card,.feature,.benefit,.notice,.faq details,.vip-member,.vip-feature,.vip-contact-card,.command-card,.music-panel,.music-frame,.guide-step,.servercard,.replay-feature,.catalog-guide,.catalog-feature){transition:none!important}}
+</style></head>
 <body>
 <div class="bgfx" aria-hidden="true"><div class="code-rain"><span>0101 NICE SHOT CFG LEFT4DEAD2 001101</span><span>cl_cmdrate rate updaterate interp bind</span><span>010101101001110010101101010010101101</span><span>BLUE CYAN NICE SHOT SERVER CONFIG</span><span>r_dynamic mat_picmip cl_glow_infected</span><span>001010101101010011001010110101001101</span><span>LEFT 4 DEAD 2 AUTOEXEC NICE SHOT</span></div></div>
 <header><div class="wrap nav"><a class="brand" href="/">NICE <b>SHOT</b></a><nav class="links"><a href="/">INICIO</a><a href="#musica">MÚSICA</a><a href="#resumen">RESUMEN</a><a href="#binds">BINDS</a><a href="#red">RED</a><a href="#visual">GRÁFICOS</a><a href="#auras">AURAS</a><a href="#codigo">CFG COMPLETO</a><a href="#instalar">INSTALACIÓN</a></nav></div></header>
