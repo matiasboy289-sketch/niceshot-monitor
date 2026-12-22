@@ -33,7 +33,7 @@ public Plugin myinfo =
     name = "NICE SV | Cloudflare Server Monitor",
     author = "NICE SV",
     description = "Reports L4D2 status to the NICE SV Cloudflare Worker",
-    version = "1.4.0",
+    version = "1.5.0",
     url = "https://github.com/matiasboy289-sketch/niceshot-monitor"
 };
 
@@ -45,6 +45,7 @@ ConVar g_cServer;
 Handle g_hTimer = null;
 Handle g_hRequest = null;
 float g_fSent = 0.0;
+char g_sLastDetectedMode[80];
 
 public void OnPluginStart()
 {
@@ -202,8 +203,11 @@ void DetectActiveConfig(char[] output, int maxlen, const char[] gameMode)
     // This is read-only: the monitor never changes the game configuration.
     if (!output[0] && (StrEqual(gameMode, "coop", false) || StrEqual(gameMode, "campaign", false)))
     {
-        ConVar survivorLimit = FindConVar("survivor_limit");
-        if (survivorLimit != null && survivorLimit.IntValue >= 8)
+        ConVar maxSurvivors = FindConVar("l4d_multislots_max_survivors");
+        if (maxSurvivors == null) maxSurvivors = FindConVar("l4d2_multislots_max_survivors");
+        if (maxSurvivors == null) maxSurvivors = FindConVar("l4dmultislots_max_survivors");
+
+        if (maxSurvivors != null && maxSurvivors.IntValue >= 8)
             strcopy(output, maxlen, "MultiCOOP 8");
     }
 }
@@ -246,6 +250,14 @@ void SendReport()
     if (modeCvar != null) modeCvar.GetString(gameMode, sizeof(gameMode));
     JsonEscape(gameMode, escapedMode, sizeof(escapedMode));
     DetectActiveConfig(matchName, sizeof(matchName), gameMode);
+    if (!StrEqual(matchName, g_sLastDetectedMode))
+    {
+        if (matchName[0])
+            LogMessage("[NICE SV] Active mode detected: %s", matchName);
+        else
+            LogMessage("[NICE SV] No custom config detected; base mode: %s", gameMode);
+        strcopy(g_sLastDetectedMode, sizeof(g_sLastDetectedMode), matchName);
+    }
     JsonEscape(matchName, escapedMatch, sizeof(escapedMatch));
     int survivors = 0, infected = 0, spectators = 0;
     for (int i = 1; i <= MaxClients; i++)
