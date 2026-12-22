@@ -31,6 +31,50 @@ const json = (value, status = 200, additional = {}) =>
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors, ...additional },
   });
 const safeString = (value, limit) => String(value ?? "").slice(0, limit);
+function normalizeModeText(value) {
+  return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function detectActiveMode(info = {}) {
+  const explicit = safeString(info.mode, 80).trim();
+  const config = safeString(info.config, 80).trim();
+  const gameMode = safeString(info.game_mode, 80).trim();
+  const sourceText = normalizeModeText([explicit, config].filter(Boolean).join(" "));
+  const rules = [
+    ["Tank Run", "Cooperativo", /tank ?run|tankrun/],
+    ["MultiCOOP 8", "Cooperativo", /multi ?coop(?: ?8)?|multi ?slots|multislots/],
+    ["Gauntlet", "Práctica", /\bgauntlet\b/],
+    ["VanillaMax", "Versus · Vanilla ampliado", /vanilla ?max|vanillamax/],
+    ["VanillaT2", "Versus · Vanilla nivel 2", /vanilla ?t2|vanillat2|vanilla tier ?2/],
+    ["SuperVanilla", "Versus · Vanilla", /super ?vanilla|supervanilla/],
+    ["NextMod", "Versus competitivo", /next ?mod|nextmod/],
+    ["ZoneMod", "Versus competitivo", /zone ?mod|zonemod/],
+    ["ProMod", "Versus competitivo", /pro ?mod|promod/],
+    ["Confogl", "Versus competitivo", /\bconfogl\b/],
+    ["Training", "Práctica", /\btraining\b/]
+  ];
+  for (const [label, category, pattern] of rules) {
+    if (pattern.test(sourceText)) {
+      return { label, category, source: explicit ? "override" : "config", raw: explicit || config };
+    }
+  }
+  const base = normalizeModeText(gameMode).replace(/\s/g, "");
+  const generic = {
+    versus: ["Versus clásico", "Versus"],
+    realismversus: ["Realism Versus", "Versus"],
+    coop: ["Cooperativo", "Cooperativo"],
+    campaign: ["Cooperativo", "Cooperativo"],
+    survival: ["Supervivencia", "Cooperativo"],
+    scavenge: ["Scavenge", "Versus"],
+    teamscavenge: ["Team Scavenge", "Versus"],
+    teamversus: ["Team Versus", "Versus"]
+  };
+  const fallback = generic[base];
+  return fallback
+    ? { label: fallback[0], category: fallback[1], source: "mp_gamemode", raw: gameMode }
+    : { label: "Modo sin identificar", category: "Pendiente de identificar", source: "none", raw: explicit || config || gameMode };
+}
+
 const steamValid = (value) => /^STEAM_[01]:[01]:[0-9]{1,16}$/.test(value);
 async function secureToken(a, b) {
   if (!a || !b) return false;
@@ -248,13 +292,14 @@ async function ingestStatus(request, env) {
   const info = v.match_info && typeof v.match_info === "object" && !Array.isArray(v.match_info) ? v.match_info : null;
   const match_info = {};
   if (info) {
-    for (const key of ["game_mode","config"]) if (typeof info[key] === "string" && info[key].trim()) match_info[key] = safeString(info[key], 80);
+    for (const key of ["game_mode","config","mode"]) if (typeof info[key] === "string" && info[key].trim()) match_info[key] = safeString(info[key], 80);
     for (const key of ["survivors","infected","spectators"]) if (Number.isInteger(info[key]) && info[key] >= 0 && info[key] <= max) match_info[key] = info[key];
     for (const key of ["tv_enabled","tv_autorecord","tv_recording"]) if (typeof info[key] === "boolean") match_info[key] = info[key];
     for (const key of ["score_a","score_b","recording_seconds","tv_spectators"]) if (Number.isInteger(info[key]) && info[key] >= 0 && info[key] <= 9999999) match_info[key] = info[key];
   }
+  const active_mode = detectActiveMode(match_info);
   const data = {
-    online: true, name: safeString(v.name, 160), map: safeString(v.map, 100),
+    online: true, active_mode, name: safeString(v.name, 160), map: safeString(v.map, 100),
     game: safeString(v.game || "Left 4 Dead 2", 100),
     players: count, max_players: max, bots, address: server === "cherry" ? CHERRY_ADDRESS : SERVER_ADDRESS,
     ...(Object.keys(match_info).length ? {match_info} : {}),
