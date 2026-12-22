@@ -27,7 +27,7 @@ public Plugin myinfo =
     name = "NICE SV | Cloudflare Server Monitor",
     author = "NICE SV",
     description = "Reports L4D2 status to the NICE SV Cloudflare Worker",
-    version = "1.3.0",
+    version = "1.4.0",
     url = "https://github.com/matiasboy289-sketch/niceshot-monitor"
 };
 
@@ -36,6 +36,7 @@ ConVar g_cURL;
 ConVar g_cToken;
 ConVar g_cInterval;
 ConVar g_cServer;
+ConVar g_cMode;
 Handle g_hTimer = null;
 Handle g_hRequest = null;
 float g_fSent = 0.0;
@@ -43,6 +44,7 @@ float g_fSent = 0.0;
 public void OnPluginStart()
 {
     g_cServer = CreateConVar("nicesv_cf_server", "nice", "Status identity: nice or cherry", FCVAR_PROTECTED);
+    g_cMode = CreateConVar("nicesv_cf_mode", "", "Optional explicit mode label when the active config name does not identify it", FCVAR_NOTIFY);
     g_cEnable = CreateConVar("nicesv_cf_enable", "0", "Enable Cloudflare monitor reporting", FCVAR_NOTIFY, true, 0.0, true, 1.0);
     g_cURL = CreateConVar("nicesv_cf_url", "https://niceshot-api.matiasboy289.workers.dev/api/status/ingest", "Cloudflare Worker status ingest endpoint", FCVAR_PROTECTED);
     g_cToken = CreateConVar("nicesv_cf_token", "", "Shared secret; configure locally, never commit", FCVAR_PROTECTED);
@@ -159,7 +161,7 @@ void SendReport()
     JsonEscape(map, escapedMap, sizeof(escapedMap));
     strcopy(game, sizeof(game), "Left 4 Dead 2");
 
-    char server[16], gameMode[64], escapedMode[128], matchName[80], escapedMatch[160];
+    char server[16], gameMode[64], escapedMode[128], matchName[80], escapedMatch[160], modeOverride[80], escapedOverride[160];
     g_cServer.GetString(server, sizeof(server));
     if (!StrEqual(server, "nice") && !StrEqual(server, "cherry"))
     {
@@ -172,6 +174,8 @@ void SendReport()
     ConVar matchCvar = FindConVar("confogl_match_name");
     if (matchCvar != null) matchCvar.GetString(matchName, sizeof(matchName));
     JsonEscape(matchName, escapedMatch, sizeof(escapedMatch));
+    g_cMode.GetString(modeOverride, sizeof(modeOverride));
+    JsonEscape(modeOverride, escapedOverride, sizeof(escapedOverride));
     int survivors = 0, infected = 0, spectators = 0;
     for (int i = 1; i <= MaxClients; i++)
     {
@@ -238,8 +242,8 @@ void SendReport()
         }
     }
     char details[1000];
-    FormatEx(details, sizeof(details), "],\"server\":\"%s\",\"match_info\":{\"game_mode\":\"%s\",\"config\":\"%s\",\"survivors\":%d,\"infected\":%d,\"spectators\":%d%s}}",
-        server, escapedMode, escapedMatch, survivors, infected, spectators, tvFields);
+    FormatEx(details, sizeof(details), "],\"server\":\"%s\",\"match_info\":{\"game_mode\":\"%s\",\"config\":\"%s\",\"mode\":\"%s\",\"survivors\":%d,\"infected\":%d,\"spectators\":%d%s}}",
+        server, escapedMode, escapedMatch, escapedOverride, survivors, infected, spectators, tvFields);
     StrCat(body, sizeof(body), details);
     // Replace the placeholder fields without rebuilding the player list.
     char prefix[512], replacement[512];
