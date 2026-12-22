@@ -168,6 +168,40 @@ footer{border-color:#25eaff55;color:#a7a6c9}
 
 </head>
 <body>
+<nav class="nice-shared-topnav" aria-label="Navegación principal">
+ <a class="nice-nav-brand" href="/" aria-label="NICE SV inicio">NICE <b>SV</b></a>
+ <div class="nice-nav-items">
+  <a data-section="servers" href="/#servidores">Servidores</a>
+  <a data-section="maps" href="/custom-maps.html">Mapas Custom</a>
+  <a data-section="demos" href="/demos">Demos</a>
+  <a data-section="gallery" href="/galeria.html">Galería</a>
+  <a data-section="bans" href="/bans.html">Baneos</a>
+  <a data-section="faq" href="/faq.html">FAQ</a>
+  <a data-section="vip" href="/vip.html">Rango VIP</a>
+  <a data-section="admin" href="/#administracion">Administración</a>
+  <a data-section="autoexec" href="/autoexec.html">AUTOEXEC</a>
+ </div>
+</nav>
+<style id="nice-shared-topnav-style">
+.nice-shared-topnav{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:clamp(12px,2vw,30px);width:100%;box-sizing:border-box;padding:12px clamp(14px,3vw,34px);background:rgba(4,9,27,.94);border-bottom:1px solid rgba(0,234,255,.42);box-shadow:0 7px 26px rgba(0,0,0,.3),0 0 20px rgba(0,190,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.nice-shared-topnav .nice-nav-brand{flex:0 0 auto;color:#fff!important;text-decoration:none!important;font-weight:950;letter-spacing:.08em;font-size:18px;text-shadow:0 0 10px #00cfff}
+.nice-shared-topnav .nice-nav-brand b{color:#00eaff}
+.nice-shared-topnav .nice-nav-items{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.5vw,22px);flex:1;min-width:0}
+.nice-shared-topnav .nice-nav-items a{display:inline-block;white-space:nowrap;text-decoration:none!important;font-size:clamp(11px,.88vw,13px);font-weight:900;letter-spacing:.015em;opacity:1!important;transition:filter .18s ease,transform .18s ease}
+.nice-shared-topnav [data-section="servers"]{color:#00eaff!important;text-shadow:0 0 5px #00eaff,0 0 13px #00aaff}
+.nice-shared-topnav [data-section="maps"]{color:#c49aff!important;text-shadow:0 0 5px #b66cff,0 0 13px #8a35ff}
+.nice-shared-topnav [data-section="demos"]{color:#ff527e!important;text-shadow:0 0 5px #ff527e,0 0 13px #ff1f65}
+.nice-shared-topnav [data-section="gallery"]{color:#65bdff!important;text-shadow:0 0 5px #65bdff,0 0 13px #168bff}
+.nice-shared-topnav [data-section="bans"]{color:#ff9655!important;text-shadow:0 0 5px #ff9655,0 0 13px #ff6a22}
+.nice-shared-topnav [data-section="faq"]{color:#fff!important;text-shadow:0 0 5px #fff,0 0 13px #9cbcff}
+.nice-shared-topnav [data-section="vip"]{color:#ffdb45!important;text-shadow:0 0 5px #ffdb45,0 0 13px #ff9d00}
+.nice-shared-topnav [data-section="admin"]{color:#a5afff!important;text-shadow:0 0 5px #a5afff,0 0 13px #6d6dff}
+.nice-shared-topnav [data-section="autoexec"]{color:#42ffd2!important;text-shadow:0 0 5px #42ffd2,0 0 13px #00bfa5}
+.nice-shared-topnav .nice-nav-items a:hover{filter:brightness(1.5)!important;transform:translateY(-1px)}
+@media(max-width:900px){.nice-shared-topnav{align-items:flex-start;flex-direction:column;gap:8px;padding:10px 14px}.nice-shared-topnav .nice-nav-items{width:100%;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;padding:4px 0 7px;gap:18px}.nice-shared-topnav .nice-nav-items a{font-size:12px}.nice-shared-topnav .nice-nav-items::-webkit-scrollbar{height:3px}.nice-shared-topnav .nice-nav-items::-webkit-scrollbar-thumb{background:#00cfff88;border-radius:9px}}
+</style>
+
+
 <div class="bgfx" aria-hidden="true"><div class="code-rain"><span>0101 NICE SHOT CFG LEFT4DEAD2 001101</span><span>cl_cmdrate rate updaterate interp bind</span><span>010101101001110010101101010010101101</span><span>BLUE CYAN NICE SHOT SERVER CONFIG</span><span>r_dynamic mat_picmip cl_glow_infected</span><span>001010101101010011001010110101001101</span><span>LEFT 4 DEAD 2 AUTOEXEC NICE SHOT</span></div></div>
 <header><div class="wrap nav"><a class="brand" href="/">NICE <b>SHOT</b></a><nav class="links"><a href="/">INICIO</a><a href="#resumen">RESUMEN</a><a href="#binds">BINDS</a><a href="#red">RED</a><a href="#visual">GRÁFICOS</a><a href="#auras">AURAS</a><a href="#codigo">CFG COMPLETO</a><a href="#instalar">INSTALACIÓN</a></nav></div></header>
 <main class="wrap">
