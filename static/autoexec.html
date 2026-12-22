@@ -148,13 +148,48 @@ pre{color:#c9f7ff;scrollbar-color:#257d9c #07111a}
 footer{border-color:#25eaff55;color:#a7a6c9}
 @media(max-width:720px){.hero{padding-top:54px}.panel{backdrop-filter:blur(5px)}}
 @media(prefers-reduced-motion:reduce){.bgfx,.bgfx:before,h1,h1 span,.btn.primary{animation:none!important}.panel,.metric{transition:none!important}}
-</style></head>
+</style>
+<style id="autoexec-cyber-music-style">
+.cyber-music{position:relative;overflow:hidden;border:1px solid #28eaff99!important;background:linear-gradient(115deg,#071a31f5,#17102ff2 58%,#270d2bf2)!important;box-shadow:0 0 28px #00dfff20,inset 0 0 35px #ff35d00b!important}
+.cyber-music:after{content:"";position:absolute;right:-65px;top:-100px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#ff35d044,transparent 68%);pointer-events:none}
+.cyber-music-layout{display:grid;grid-template-columns:1fr minmax(260px,.8fr);gap:20px;align-items:center}
+.cyber-music h2{background:linear-gradient(90deg,#fff,#53f5ff,#ff61df);background-clip:text;-webkit-background-clip:text;color:transparent}
+.cyber-music-tag{display:inline-block;color:#7cf8ff;font-size:10px;font-weight:950;letter-spacing:2px}
+.cyber-music-control{position:relative;z-index:1;display:flex;align-items:center;gap:13px;width:100%;padding:16px;border:1px solid #43edff99;border-radius:14px;background:linear-gradient(115deg,#091b34,#21102f);color:#fff;text-align:left;box-shadow:0 0 22px #00dfff20;transition:.2s}
+.cyber-music-control:hover{transform:translateY(-2px);border-color:#ff61df;box-shadow:0 0 25px #ff35d044}
+.cyber-music-play{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#00dfff,#a94dff 60%,#ff35d0);box-shadow:0 0 20px #00dfff66;font-size:18px}
+.cyber-music-track{min-width:0;flex:1}.cyber-music-track b{display:block;font-size:13px}.cyber-music-track small{display:block;margin-top:4px;color:#8feeff;font-size:9px;letter-spacing:1.5px;font-weight:900}
+.cyber-music-bars{display:flex;align-items:center;gap:3px;height:22px}.cyber-music-bars i{width:3px;height:5px;border-radius:4px;background:#ff60df}
+.cyber-music-control.is-playing .cyber-music-bars i{animation:cyberMusicEq .65s ease-in-out infinite alternate}.cyber-music-bars i:nth-child(2){animation-delay:-.25s}.cyber-music-bars i:nth-child(3){animation-delay:-.4s}.cyber-music-bars i:nth-child(4){animation-delay:-.15s}.cyber-music-bars i:nth-child(5){animation-delay:-.32s}
+@keyframes cyberMusicEq{to{height:21px}}
+@media(max-width:720px){.cyber-music-layout{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.cyber-music-control.is-playing .cyber-music-bars i{animation:none}}
+</style>
+
+</head>
 <body>
 <div class="bgfx" aria-hidden="true"><div class="code-rain"><span>0101 NICE SHOT CFG LEFT4DEAD2 001101</span><span>cl_cmdrate rate updaterate interp bind</span><span>010101101001110010101101010010101101</span><span>BLUE CYAN NICE SHOT SERVER CONFIG</span><span>r_dynamic mat_picmip cl_glow_infected</span><span>001010101101010011001010110101001101</span><span>LEFT 4 DEAD 2 AUTOEXEC NICE SHOT</span></div></div>
 <header><div class="wrap nav"><a class="brand" href="/">NICE <b>SHOT</b></a><nav class="links"><a href="/">INICIO</a><a href="#resumen">RESUMEN</a><a href="#binds">BINDS</a><a href="#red">RED</a><a href="#visual">GRÁFICOS</a><a href="#auras">AURAS</a><a href="#codigo">CFG COMPLETO</a><a href="#instalar">INSTALACIÓN</a></nav></div></header>
 <main class="wrap">
 <section class="hero"><div class="tag"><i class="pulse"></i> CONFIGURACIÓN PERSONAL · LEFT 4 DEAD 2</div><h1>AUTOEXEC<br><span>NICE SHOT</span></h1><p class="lead">Tu configuración personal para L4D2, presentada como una guía técnica: atajos de teclado, conexión, rendimiento, gráficos, HUD, crosshair, colores de aura y ajustes adicionales. Cada bloque explica qué hace y qué debes tener en cuenta antes de modificarlo.</p><div class="actions"><a class="btn primary" href="/autoexec-nice-shot.cfg" download="autoexec-nice-shot.cfg">↓ DESCARGAR ARCHIVO CFG</a><button class="btn" id="copyAll" type="button">▣ COPIAR TODO EL AUTOEXEC</button><a class="btn" href="#instalar">VER INSTALACIÓN ↓</a></div>
 <div class="metrics"><div class="metric"><strong>RED Y LERP</strong><small>Rates, interpolación y paquetes</small></div><div class="metric"><strong>FPS / VISUAL</strong><small>Sombras, agua, físicas y texturas</small></div><div class="metric"><strong>ESTILO NICE SHOT</strong><small>Crosshair celeste y auras azules</small></div></div></section>
+
+<section class="panel cyber-music" id="musica">
+  <div class="section-kicker">♫ / AMBIENTE</div>
+  <div class="cyber-music-layout">
+    <div>
+      <span class="cyber-music-tag">NICE SHOT · AUDIO</span>
+      <h2>Lay All Your Love On Me</h2>
+      <p class="intro">Música de fondo para acompañar tu configuración. Puedes pausarla o reanudarla cuando quieras.</p>
+    </div>
+    <button class="cyber-music-control" id="autoexecMusicToggle" type="button" aria-label="Reproducir música">
+      <span class="cyber-music-play" id="autoexecMusicIcon">▶</span>
+      <span class="cyber-music-track"><b>ABBA</b><small id="autoexecMusicStatus">INICIANDO AUDIO…</small></span>
+      <span class="cyber-music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </button>
+  </div>
+  <audio id="autoexecMusic" src="https://niceshot-monitor.pages.dev/media/Lay%20All%20Your%20Love%20On%20Me.mp3" loop preload="auto"></audio>
+</section>
 
 <section class="panel" id="resumen"><div class="section-kicker">01 / VISTA GENERAL</div><h2>¿Qué incluye este autoexec?</h2><p class="intro">No es un paquete universal ni garantiza más FPS o menos ping en todos los equipos. Es la selección de ajustes que usas en tu cliente; el resultado puede variar según el PC, la versión del juego y las reglas del servidor.</p><div class="grid">
 <div class="info"><h3>Identidad NICE SHOT</h3><p>Al iniciar, las líneas <code>echo</code> imprimen el banner ASCII y el nombre de la comunidad en la consola. Son mensajes visuales; no modifican el juego.</p></div>
@@ -204,4 +239,38 @@ footer{border-color:#25eaff55;color:#a7a6c9}
 <script>
 (()=>{const code=document.getElementById('cfgCode'),status=document.getElementById('fileStatus');let cfg='';async function load(){try{const r=await fetch('/autoexec-nice-shot.cfg',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);cfg=await r.text();code.textContent=cfg;status.textContent='ARCHIVO LISTO · '+cfg.split(/\r?\n/).length+' LÍNEAS'}catch(e){code.textContent='No se pudo cargar el archivo. Usa el botón de descarga.';status.textContent='NO DISPONIBLE'}}async function copy(btn){try{if(!cfg){const r=await fetch('/autoexec-nice-shot.cfg');if(!r.ok)throw Error();cfg=await r.text()}await navigator.clipboard.writeText(cfg);const old=btn.textContent;btn.textContent='✓ COPIADO';setTimeout(()=>btn.textContent=old,1800)}catch(e){btn.textContent='NO SE PUDO COPIAR';setTimeout(()=>btn.textContent='▣ COPIAR CÓDIGO',1800)}}load();document.getElementById('copyCode').addEventListener('click',e=>copy(e.currentTarget));document.getElementById('copyAll').addEventListener('click',e=>copy(e.currentTarget));})();
 </script>
+
+<script id="autoexec-music-player">
+(()=> {
+ const audio=document.getElementById('autoexecMusic');
+ const button=document.getElementById('autoexecMusicToggle');
+ const icon=document.getElementById('autoexecMusicIcon');
+ const status=document.getElementById('autoexecMusicStatus');
+ if(!audio||!button||!icon||!status)return;
+ let attempted=false;
+ const paint=()=>{
+   const playing=!audio.paused;
+   button.classList.toggle('is-playing',playing);
+   icon.textContent=playing?'Ⅱ':'▶';
+   button.setAttribute('aria-label',playing?'Pausar música':'Reproducir música');
+   status.textContent=playing?'REPRODUCIENDO · EN BUCLE':(attempted?'TOCA PARA REPRODUCIR':'LISTA PARA SONAR');
+ };
+ const play=()=>{
+   attempted=true;
+   const p=audio.play();
+   if(p&&typeof p.then==='function')p.then(paint).catch(()=>{status.textContent='TOCA PARA INICIAR';paint()});
+ };
+ button.addEventListener('click',()=>{
+   if(audio.paused)play();else audio.pause();
+ });
+ audio.addEventListener('play',paint);
+ audio.addEventListener('pause',paint);
+ audio.addEventListener('ended',()=>{audio.currentTime=0;play()});
+ document.addEventListener('pointerdown',()=>{
+   if(!attempted&&audio.paused)play();
+ },{once:true,capture:true});
+ play();
+})();
+</script>
+
 </body></html>
