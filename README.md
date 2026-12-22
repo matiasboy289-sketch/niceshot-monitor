@@ -25,4 +25,4 @@ Monitor público de Left 4 Dead 2 con Flask y consultas UDP A2S_INFO / A2S_PLAYE
   - `nicesv_cf_mode "MultiCOOP 8"`
 - El plugin SourceMod 1.4.0 envía esa etiqueta junto al estado del servidor. Compila `sourcemod/scripting/nicesv_cloudflare.sp` con SourceMod 1.12 y SteamWorks, reemplaza el `.smx` del servidor y recarga el plugin.
 - Si `nicesv_cf_mode` queda vacío, el monitor utiliza el nombre de configuración disponible y, como último recurso, el modo general de juego (Versus/Coop).
-- La página consulta el modo activo cada 30 segundos.
+- La página consulta el modo activo junto con el estado general cada 2 minutos para mantener bajo el consumo de solicitudes.
