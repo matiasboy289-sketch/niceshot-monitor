@@ -448,6 +448,16 @@ def cherry_status():
 @app.get('/')
 def home():
     return send_from_directory('static','index.html')
+@app.get('/autoexec')
+@app.get('/autoexec/')
+@app.get('/autoexec.html')
+def autoexec_page():
+    return send_from_directory('static', 'autoexec.html')
+
+@app.get('/autoexec-nice-shot.cfg')
+def autoexec_download():
+    return send_from_directory('static', 'autoexec-nice-shot.cfg', as_attachment=True, download_name='autoexec-nice-shot.cfg')
+
 @app.get('/bans')
 @app.get('/bans/')
 def bans_page():
