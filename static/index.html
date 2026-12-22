@@ -1051,7 +1051,72 @@ html body .light{background:#32d7ff!important;box-shadow:0 0 14px #32d7ff!import
 html body .eco-tag{border-color:#39caff99!important;background:#087bff20!important}
 html body .eco-content a,html body .faq-home-arrow{color:#7ee6ff!important}
 @media(prefers-reduced-motion:reduce){html body .hero h1 span,html body .section-head h2,html body .hero-btn,html body .section .btn.primary{animation:none!important}}
-</style></head><body><div id="billIntro" role="dialog" aria-modal="true" aria-label="Introducción NICE SV" hidden><video id="billIntroVideo" playsinline preload="auto"></video><div class="bill-opening-mark" aria-hidden="true"><span>NICE</span><b>SV</b></div><div class="bill-top"><div><div class="bill-brand"><span>NICE</span><b>SV</b></div><small>LEFT 4 DEAD 2 · COMPETITIVE COMMUNITY</small></div><div class="bill-edition">THE SACRIFICE<small>En memoria de Bill</small></div></div><button id="billIntroStart" hidden>▶ Ver la introducción<small>Con sonido · 35%</small></button><div class="bill-corner-controls" role="group" aria-label="Controles de introducción"><button id="billSound" type="button" aria-label="Silenciar introducción" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="billSoundIcon" d="M11 5L6 9H3v6h3l5 4z M15 9a4 4 0 0 1 0 6 M18 6a8 8 0 0 1 0 12"/></svg><span class="bill-sound-label">Silenciar</span></button><button id="billIntroSkip" type="button">Omitir intro <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div></div>
+</style><style id="nice-global-vivid-identity">
+:root{
+ --nice-electric:#00eaff;--nice-cyan:#36f5ff;--nice-blue:#1677ff;
+ --nice-violet:#a855ff;--nice-purple:#d946ef;--nice-turquoise:#00ffd1;
+ --nice-ink:#05091c;--nice-white:#f4fbff;
+}
+html{color-scheme:dark}
+body{color:var(--nice-white)}
+body :is(h1,h2,h3,.section-title,.page-title){
+ color:#fff!important;
+ text-shadow:0 0 7px #00eaffbd,0 0 19px #1677ff9c,0 0 34px #a855ff66!important;
+}
+body :is(.panel,.card,.feature,.notice,.match-card,.mode-card,.mode-catalog-card,
+.map-card,.demo-card,.ban-card,.faq-item,.vip-card,.gallery-card,.stat-card,
+.info-card,.content-card,.glass-card,.feature-card){
+ background:linear-gradient(135deg,rgba(4,22,54,.96),rgba(10,13,43,.96) 54%,rgba(36,10,65,.91))!important;
+ border:1px solid rgba(0,234,255,.68)!important;
+ box-shadow:0 0 0 1px rgba(22,119,255,.18),0 9px 30px rgba(0,0,0,.48),
+ 0 0 22px rgba(0,234,255,.18),inset 0 0 24px rgba(22,119,255,.08)!important;
+}
+body :is(.panel,.card,.feature,.notice,.match-card,.mode-card,.mode-catalog-card,
+.map-card,.demo-card,.ban-card,.faq-item,.vip-card,.gallery-card,.stat-card,
+.info-card,.content-card,.glass-card,.feature-card):hover{
+ border-color:#8afaff!important;
+ box-shadow:0 0 0 1px #00eaff66,0 14px 36px #0009,
+ 0 0 32px #00cfff68,inset 0 0 28px #1677ff22!important;
+}
+body :is(button,.btn,.button,[role="button"],input[type="submit"]){
+ color:#fff!important;border:1px solid #55f5ff!important;
+ background:linear-gradient(110deg,#075bce,#087eea 42%,#7838d6 100%)!important;
+ box-shadow:0 0 13px #00cfff55,0 0 25px #763cff33!important;
+ text-shadow:0 1px 3px #00102b!important;transition:transform .22s ease,filter .22s ease,box-shadow .22s ease;
+}
+body :is(button,.btn,.button,[role="button"],input[type="submit"]):hover{
+ filter:brightness(1.24) saturate(1.35)!important;transform:translateY(-2px);
+ box-shadow:0 0 18px #00eaffaa,0 0 36px #a855ff77!important;
+}
+body a:not(.btn):not(.button){color:#63eaff}
+body a:not(.btn):not(.button):hover{color:#fff;text-shadow:0 0 12px #00eaff}
+body :is(header nav a,.site-nav a,.navbar a,nav a){transition:color .2s ease,text-shadow .2s ease}
+body :is(header nav a,.site-nav a,.navbar a,nav a):hover,
+body :is(header nav a,.site-nav a,.navbar a,nav a)[aria-current="page"]{
+ color:#fff!important;text-shadow:0 0 9px #00eaff,0 0 19px #a855ff!important;
+}
+body :is(.badge,.tag,.pill,.chip,.status-badge){
+ border-color:#38eaff88!important;color:#bafaff!important;
+ background:linear-gradient(100deg,#0757a9aa,#6825a688)!important;
+ box-shadow:0 0 12px #00cfff33;
+}
+body :is(input,select,textarea){
+ color:#f5fcff!important;border-color:#20cfff99!important;background:#07152beF!important;
+}
+body :is(input,select,textarea):focus{
+ outline:2px solid #00eaff!important;box-shadow:0 0 18px #00cfff66!important;
+}
+@keyframes niceNeonPulse{
+ 0%,100%{filter:drop-shadow(0 0 2px #00eaff55)}
+ 50%{filter:drop-shadow(0 0 9px #a855ff99)}
+}
+body :is(h1,.page-title){animation:niceNeonPulse 4.5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+ body :is(h1,.page-title){animation:none!important}
+ body :is(button,.btn,.button,[role="button"]){transition:none!important}
+}
+</style>
+</head><body><div id="billIntro" role="dialog" aria-modal="true" aria-label="Introducción NICE SV" hidden><video id="billIntroVideo" playsinline preload="auto"></video><div class="bill-opening-mark" aria-hidden="true"><span>NICE</span><b>SV</b></div><div class="bill-top"><div><div class="bill-brand"><span>NICE</span><b>SV</b></div><small>LEFT 4 DEAD 2 · COMPETITIVE COMMUNITY</small></div><div class="bill-edition">THE SACRIFICE<small>En memoria de Bill</small></div></div><button id="billIntroStart" hidden>▶ Ver la introducción<small>Con sonido · 35%</small></button><div class="bill-corner-controls" role="group" aria-label="Controles de introducción"><button id="billSound" type="button" aria-label="Silenciar introducción" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="billSoundIcon" d="M11 5L6 9H3v6h3l5 4z M15 9a4 4 0 0 1 0 6 M18 6a8 8 0 0 1 0 12"/></svg><span class="bill-sound-label">Silenciar</span></button><button id="billIntroSkip" type="button">Omitir intro <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div></div>
 <video class="hero-video" id="backgroundVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/media/nicesv-intro-con-sonido.mp4" type="video/mp4"></video><div class="video-audio-controls" role="group" aria-label="Volumen de la música del video"><button type="button" id="videoMute" aria-label="Activar sonido del video" title="Activar sonido">🔇 Activar sonido</button><button type="button" id="videoVolDown" aria-label="Bajar volumen" title="Bajar volumen">−</button><input type="range" id="videoVolume" min="0" max="100" value="35" step="5" aria-label="Volumen del video"><button type="button" id="videoVolUp" aria-label="Subir volumen" title="Subir volumen">+</button><span id="videoVolumeLabel" aria-live="polite">35%</span></div><div class="video-backdrop" aria-hidden="true"></div>
 <div class="contours" aria-hidden="true"><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves"></g></svg><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves2"></g></svg></div><div class="redglow"></div><div class="grain"></div>
 <nav class="nav"><div class="shell nav-inner"><a class="logo" href="/" aria-label="NICE SV"><svg class="nv-survivors" viewBox="0 0 64 48" aria-hidden="true" fill="currentColor"><g><circle cx="14" cy="10" r="4"/><path d="M10 15h8l4 14-5 1-1-8-1 11 4 13h-5l-3-12-4 12H2l6-16-3-2z"/><circle cx="32" cy="6" r="5"/><path d="M27 12h10l5 17-5 2-3-12 1 15 5 12h-6l-4-12-3 12h-6l5-16-2-10-4 9-4-2z"/><circle cx="49" cy="11" r="4"/><path d="M45 16h8l5 14-4 2-4-10 2 12 5 12h-5l-5-12-2 12h-5l4-17-4-2z"/></g></svg><span>NICE <b>SV</b></span></a><div class="navlinks"><a href="#servidores">Servidores</a><a href="/custom-maps.html">Mapas Custom</a><a class="demo-nav-glow" href="/demos">Demos</a><a href="/galeria.html">Galería</a><a href="/bans.html">Baneos</a><a href="/faq.html">FAQ</a><a class="nav-vip-link" href="/vip.html">Rango VIP</a><a href="#administracion">Administración</a><a href="/autoexec.html">AUTOEXEC</a></div><div class="navstatus checking" id="navstatus"><i class="light" id="light"></i><span id="topstatus">CONSULTANDO</span></div></div></nav>
