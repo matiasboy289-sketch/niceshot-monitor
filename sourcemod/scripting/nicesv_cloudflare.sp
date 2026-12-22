@@ -199,7 +199,7 @@ void DetectActiveConfig(char[] output, int maxlen, const char[] gameMode)
     }
     delete iterator;
 
-    // MultiCOOP can expose its player count through survivor_limit.
+    // MultiCOOP exposes its configured survivor capacity through MultiSlots ConVars.
     // This is read-only: the monitor never changes the game configuration.
     if (!output[0] && (StrEqual(gameMode, "coop", false) || StrEqual(gameMode, "campaign", false)))
     {
