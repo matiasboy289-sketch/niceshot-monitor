@@ -39,7 +39,7 @@ function detectActiveMode(info = {}) {
   const explicit = safeString(info.mode, 80).trim();
   const config = safeString(info.config, 80).trim();
   const gameMode = safeString(info.game_mode, 80).trim();
-  const sourceText = normalizeModeText([explicit, config].filter(Boolean).join(" "));
+  const sourceText = normalizeModeText(explicit || config);
   const rules = [
     ["Tank Run", "Cooperativo", /tank ?run|tankrun/],
     ["MultiCOOP 8", "Cooperativo", /multi ?coop(?: ?8)?|multi ?slots|multislots/],
