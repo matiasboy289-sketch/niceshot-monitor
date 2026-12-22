@@ -1052,18 +1052,18 @@ html body .eco-tag{border-color:#39caff99!important;background:#087bff20!importa
 html body .eco-content a,html body .faq-home-arrow{color:#7ee6ff!important}
 @media(prefers-reduced-motion:reduce){html body .hero h1 span,html body .section-head h2,html body .hero-btn,html body .section .btn.primary{animation:none!important}}
 </style><style id="nice-top-nav-colors">
-/* Colores por sección: solo afecta la barra superior, no el diseño interno de cada página. */
-.navlinks > a[href="#servidores"], .navlinks > a[href="/#servidores"]{color:#00eaff!important;text-shadow:0 0 5px #00eaff,0 0 13px #00aaff!important}
-.navlinks > a[href="/custom-maps.html"]{color:#c49aff!important;text-shadow:0 0 5px #b66cff,0 0 13px #8a35ff!important}
-.navlinks > a[href="/demos"]{color:#ff527e!important;text-shadow:0 0 5px #ff527e,0 0 13px #ff1f65!important}
-.navlinks > a[href="/galeria.html"]{color:#65bdff!important;text-shadow:0 0 5px #65bdff,0 0 13px #168bff!important}
-.navlinks > a[href="/bans.html"]{color:#ff9655!important;text-shadow:0 0 5px #ff9655,0 0 13px #ff6a22!important}
-.navlinks > a[href="/faq.html"]{color:#fff!important;text-shadow:0 0 5px #fff,0 0 13px #9cbcff!important}
-.navlinks > a[href="/vip.html"]{color:#ffdb45!important;text-shadow:0 0 5px #ffdb45,0 0 13px #ff9d00!important}
-.navlinks > a[href="#administracion"]{color:#a5afff!important;text-shadow:0 0 5px #a5afff,0 0 13px #6d6dff!important}
-.navlinks > a[href="/autoexec.html"]{color:#42ffd2!important;text-shadow:0 0 5px #42ffd2,0 0 13px #00bfa5!important}
-.navlinks > a{font-weight:850!important;opacity:1!important;transition:filter .2s ease,transform .2s ease}
-.navlinks > a:hover{filter:brightness(1.4)!important;transform:translateY(-1px)}
+/* Brillo permanente y alto contraste: exclusivo de la navegación principal. */
+body .nav .navlinks>a[href="#servidores"],body .nav .navlinks>a[href="/#servidores"]{--nav-neon:#00eaff}
+body .nav .navlinks>a[href="/custom-maps.html"]{--nav-neon:#c49aff}
+body .nav .navlinks>a[href="/demos"]{--nav-neon:#ff527e}
+body .nav .navlinks>a[href="/galeria.html"]{--nav-neon:#65bdff}
+body .nav .navlinks>a[href="/bans.html"]{--nav-neon:#ff9655}
+body .nav .navlinks>a[href="/faq.html"]{--nav-neon:#ffffff}
+body .nav .navlinks>a[href="/vip.html"]{--nav-neon:#ffdb45}
+body .nav .navlinks>a[href="#administracion"]{--nav-neon:#a5afff}
+body .nav .navlinks>a[href="/autoexec.html"]{--nav-neon:#42ffd2}
+body .nav .navlinks>a{color:var(--nav-neon)!important;-webkit-text-fill-color:var(--nav-neon)!important;opacity:1!important;filter:brightness(1.18) saturate(1.25)!important;text-shadow:0 0 2px #fff8,0 0 6px var(--nav-neon),0 0 14px var(--nav-neon),0 0 26px color-mix(in srgb,var(--nav-neon) 85%,transparent)!important;font-weight:900!important;transition:filter .2s ease,transform .2s ease}
+body .nav .navlinks>a:hover{filter:brightness(1.55) saturate(1.4)!important;transform:translateY(-2px);text-shadow:0 0 3px #fff,0 0 8px var(--nav-neon),0 0 20px var(--nav-neon),0 0 34px var(--nav-neon)!important}
 </style>
 </head><body>
 <div id="billIntro" role="dialog" aria-modal="true" aria-label="Introducción NICE SV" hidden><video id="billIntroVideo" playsinline preload="auto"></video><div class="bill-opening-mark" aria-hidden="true"><span>NICE</span><b>SV</b></div><div class="bill-top"><div><div class="bill-brand"><span>NICE</span><b>SV</b></div><small>LEFT 4 DEAD 2 · COMPETITIVE COMMUNITY</small></div><div class="bill-edition">THE SACRIFICE<small>En memoria de Bill</small></div></div><button id="billIntroStart" hidden>▶ Ver la introducción<small>Con sonido · 35%</small></button><div class="bill-corner-controls" role="group" aria-label="Controles de introducción"><button id="billSound" type="button" aria-label="Silenciar introducción" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="billSoundIcon" d="M11 5L6 9H3v6h3l5 4z M15 9a4 4 0 0 1 0 6 M18 6a8 8 0 0 1 0 12"/></svg><span class="bill-sound-label">Silenciar</span></button><button id="billIntroSkip" type="button">Omitir intro <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div></div>
