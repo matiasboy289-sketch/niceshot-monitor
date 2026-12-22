@@ -166,6 +166,71 @@ footer{border-color:#25eaff55;color:#a7a6c9}
 @media(prefers-reduced-motion:reduce){.cyber-music-control.is-playing .cyber-music-bars i{animation:none}}
 </style>
 
+<style id="nice-global-vivid-identity">
+:root{
+ --nice-electric:#00eaff;--nice-cyan:#36f5ff;--nice-blue:#1677ff;
+ --nice-violet:#a855ff;--nice-purple:#d946ef;--nice-turquoise:#00ffd1;
+ --nice-ink:#05091c;--nice-white:#f4fbff;
+}
+html{color-scheme:dark}
+body{color:var(--nice-white)}
+body :is(h1,h2,h3,.section-title,.page-title){
+ color:#fff!important;
+ text-shadow:0 0 7px #00eaffbd,0 0 19px #1677ff9c,0 0 34px #a855ff66!important;
+}
+body :is(.panel,.card,.feature,.notice,.match-card,.mode-card,.mode-catalog-card,
+.map-card,.demo-card,.ban-card,.faq-item,.vip-card,.gallery-card,.stat-card,
+.info-card,.content-card,.glass-card,.feature-card){
+ background:linear-gradient(135deg,rgba(4,22,54,.96),rgba(10,13,43,.96) 54%,rgba(36,10,65,.91))!important;
+ border:1px solid rgba(0,234,255,.68)!important;
+ box-shadow:0 0 0 1px rgba(22,119,255,.18),0 9px 30px rgba(0,0,0,.48),
+ 0 0 22px rgba(0,234,255,.18),inset 0 0 24px rgba(22,119,255,.08)!important;
+}
+body :is(.panel,.card,.feature,.notice,.match-card,.mode-card,.mode-catalog-card,
+.map-card,.demo-card,.ban-card,.faq-item,.vip-card,.gallery-card,.stat-card,
+.info-card,.content-card,.glass-card,.feature-card):hover{
+ border-color:#8afaff!important;
+ box-shadow:0 0 0 1px #00eaff66,0 14px 36px #0009,
+ 0 0 32px #00cfff68,inset 0 0 28px #1677ff22!important;
+}
+body :is(button,.btn,.button,[role="button"],input[type="submit"]){
+ color:#fff!important;border:1px solid #55f5ff!important;
+ background:linear-gradient(110deg,#075bce,#087eea 42%,#7838d6 100%)!important;
+ box-shadow:0 0 13px #00cfff55,0 0 25px #763cff33!important;
+ text-shadow:0 1px 3px #00102b!important;transition:transform .22s ease,filter .22s ease,box-shadow .22s ease;
+}
+body :is(button,.btn,.button,[role="button"],input[type="submit"]):hover{
+ filter:brightness(1.24) saturate(1.35)!important;transform:translateY(-2px);
+ box-shadow:0 0 18px #00eaffaa,0 0 36px #a855ff77!important;
+}
+body a:not(.btn):not(.button){color:#63eaff}
+body a:not(.btn):not(.button):hover{color:#fff;text-shadow:0 0 12px #00eaff}
+body :is(header nav a,.site-nav a,.navbar a,nav a){transition:color .2s ease,text-shadow .2s ease}
+body :is(header nav a,.site-nav a,.navbar a,nav a):hover,
+body :is(header nav a,.site-nav a,.navbar a,nav a)[aria-current="page"]{
+ color:#fff!important;text-shadow:0 0 9px #00eaff,0 0 19px #a855ff!important;
+}
+body :is(.badge,.tag,.pill,.chip,.status-badge){
+ border-color:#38eaff88!important;color:#bafaff!important;
+ background:linear-gradient(100deg,#0757a9aa,#6825a688)!important;
+ box-shadow:0 0 12px #00cfff33;
+}
+body :is(input,select,textarea){
+ color:#f5fcff!important;border-color:#20cfff99!important;background:#07152beF!important;
+}
+body :is(input,select,textarea):focus{
+ outline:2px solid #00eaff!important;box-shadow:0 0 18px #00cfff66!important;
+}
+@keyframes niceNeonPulse{
+ 0%,100%{filter:drop-shadow(0 0 2px #00eaff55)}
+ 50%{filter:drop-shadow(0 0 9px #a855ff99)}
+}
+body :is(h1,.page-title){animation:niceNeonPulse 4.5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+ body :is(h1,.page-title){animation:none!important}
+ body :is(button,.btn,.button,[role="button"]){transition:none!important}
+}
+</style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><div class="code-rain"><span>0101 NICE SHOT CFG LEFT4DEAD2 001101</span><span>cl_cmdrate rate updaterate interp bind</span><span>010101101001110010101101010010101101</span><span>BLUE CYAN NICE SHOT SERVER CONFIG</span><span>r_dynamic mat_picmip cl_glow_infected</span><span>001010101101010011001010110101001101</span><span>LEFT 4 DEAD 2 AUTOEXEC NICE SHOT</span></div></div>
