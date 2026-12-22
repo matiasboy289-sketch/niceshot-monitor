@@ -1065,7 +1065,41 @@ html body .eco-content a,html body .faq-home-arrow{color:#7ee6ff!important}
 .navlinks > a{font-weight:850!important;opacity:1!important;transition:filter .2s ease,transform .2s ease}
 .navlinks > a:hover{filter:brightness(1.4)!important;transform:translateY(-1px)}
 </style>
-</head><body><div id="billIntro" role="dialog" aria-modal="true" aria-label="Introducción NICE SV" hidden><video id="billIntroVideo" playsinline preload="auto"></video><div class="bill-opening-mark" aria-hidden="true"><span>NICE</span><b>SV</b></div><div class="bill-top"><div><div class="bill-brand"><span>NICE</span><b>SV</b></div><small>LEFT 4 DEAD 2 · COMPETITIVE COMMUNITY</small></div><div class="bill-edition">THE SACRIFICE<small>En memoria de Bill</small></div></div><button id="billIntroStart" hidden>▶ Ver la introducción<small>Con sonido · 35%</small></button><div class="bill-corner-controls" role="group" aria-label="Controles de introducción"><button id="billSound" type="button" aria-label="Silenciar introducción" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="billSoundIcon" d="M11 5L6 9H3v6h3l5 4z M15 9a4 4 0 0 1 0 6 M18 6a8 8 0 0 1 0 12"/></svg><span class="bill-sound-label">Silenciar</span></button><button id="billIntroSkip" type="button">Omitir intro <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div></div>
+</head><body>
+<nav class="nice-shared-topnav" aria-label="Navegación principal">
+ <a class="nice-nav-brand" href="/" aria-label="NICE SV inicio">NICE <b>SV</b></a>
+ <div class="nice-nav-items">
+  <a data-section="servers" href="/#servidores">Servidores</a>
+  <a data-section="maps" href="/custom-maps.html">Mapas Custom</a>
+  <a data-section="demos" href="/demos">Demos</a>
+  <a data-section="gallery" href="/galeria.html">Galería</a>
+  <a data-section="bans" href="/bans.html">Baneos</a>
+  <a data-section="faq" href="/faq.html">FAQ</a>
+  <a data-section="vip" href="/vip.html">Rango VIP</a>
+  <a data-section="admin" href="/#administracion">Administración</a>
+  <a data-section="autoexec" href="/autoexec.html">AUTOEXEC</a>
+ </div>
+</nav>
+<style id="nice-shared-topnav-style">
+.nice-shared-topnav{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:clamp(12px,2vw,30px);width:100%;box-sizing:border-box;padding:12px clamp(14px,3vw,34px);background:rgba(4,9,27,.94);border-bottom:1px solid rgba(0,234,255,.42);box-shadow:0 7px 26px rgba(0,0,0,.3),0 0 20px rgba(0,190,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.nice-shared-topnav .nice-nav-brand{flex:0 0 auto;color:#fff!important;text-decoration:none!important;font-weight:950;letter-spacing:.08em;font-size:18px;text-shadow:0 0 10px #00cfff}
+.nice-shared-topnav .nice-nav-brand b{color:#00eaff}
+.nice-shared-topnav .nice-nav-items{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.5vw,22px);flex:1;min-width:0}
+.nice-shared-topnav .nice-nav-items a{display:inline-block;white-space:nowrap;text-decoration:none!important;font-size:clamp(11px,.88vw,13px);font-weight:900;letter-spacing:.015em;opacity:1!important;transition:filter .18s ease,transform .18s ease}
+.nice-shared-topnav [data-section="servers"]{color:#00eaff!important;text-shadow:0 0 5px #00eaff,0 0 13px #00aaff}
+.nice-shared-topnav [data-section="maps"]{color:#c49aff!important;text-shadow:0 0 5px #b66cff,0 0 13px #8a35ff}
+.nice-shared-topnav [data-section="demos"]{color:#ff527e!important;text-shadow:0 0 5px #ff527e,0 0 13px #ff1f65}
+.nice-shared-topnav [data-section="gallery"]{color:#65bdff!important;text-shadow:0 0 5px #65bdff,0 0 13px #168bff}
+.nice-shared-topnav [data-section="bans"]{color:#ff9655!important;text-shadow:0 0 5px #ff9655,0 0 13px #ff6a22}
+.nice-shared-topnav [data-section="faq"]{color:#fff!important;text-shadow:0 0 5px #fff,0 0 13px #9cbcff}
+.nice-shared-topnav [data-section="vip"]{color:#ffdb45!important;text-shadow:0 0 5px #ffdb45,0 0 13px #ff9d00}
+.nice-shared-topnav [data-section="admin"]{color:#a5afff!important;text-shadow:0 0 5px #a5afff,0 0 13px #6d6dff}
+.nice-shared-topnav [data-section="autoexec"]{color:#42ffd2!important;text-shadow:0 0 5px #42ffd2,0 0 13px #00bfa5}
+.nice-shared-topnav .nice-nav-items a:hover{filter:brightness(1.5)!important;transform:translateY(-1px)}
+@media(max-width:900px){.nice-shared-topnav{align-items:flex-start;flex-direction:column;gap:8px;padding:10px 14px}.nice-shared-topnav .nice-nav-items{width:100%;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;padding:4px 0 7px;gap:18px}.nice-shared-topnav .nice-nav-items a{font-size:12px}.nice-shared-topnav .nice-nav-items::-webkit-scrollbar{height:3px}.nice-shared-topnav .nice-nav-items::-webkit-scrollbar-thumb{background:#00cfff88;border-radius:9px}}
+</style>
+<style id="nice-hide-legacy-topnav">body>nav:not(.nice-shared-topnav),body>header nav:not(.nice-shared-topnav){display:none!important}</style>
+<div id="billIntro" role="dialog" aria-modal="true" aria-label="Introducción NICE SV" hidden><video id="billIntroVideo" playsinline preload="auto"></video><div class="bill-opening-mark" aria-hidden="true"><span>NICE</span><b>SV</b></div><div class="bill-top"><div><div class="bill-brand"><span>NICE</span><b>SV</b></div><small>LEFT 4 DEAD 2 · COMPETITIVE COMMUNITY</small></div><div class="bill-edition">THE SACRIFICE<small>En memoria de Bill</small></div></div><button id="billIntroStart" hidden>▶ Ver la introducción<small>Con sonido · 35%</small></button><div class="bill-corner-controls" role="group" aria-label="Controles de introducción"><button id="billSound" type="button" aria-label="Silenciar introducción" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="billSoundIcon" d="M11 5L6 9H3v6h3l5 4z M15 9a4 4 0 0 1 0 6 M18 6a8 8 0 0 1 0 12"/></svg><span class="bill-sound-label">Silenciar</span></button><button id="billIntroSkip" type="button">Omitir intro <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div></div>
 <video class="hero-video" id="backgroundVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/media/nicesv-intro-con-sonido.mp4" type="video/mp4"></video><div class="video-audio-controls" role="group" aria-label="Volumen de la música del video"><button type="button" id="videoMute" aria-label="Activar sonido del video" title="Activar sonido">🔇 Activar sonido</button><button type="button" id="videoVolDown" aria-label="Bajar volumen" title="Bajar volumen">−</button><input type="range" id="videoVolume" min="0" max="100" value="35" step="5" aria-label="Volumen del video"><button type="button" id="videoVolUp" aria-label="Subir volumen" title="Subir volumen">+</button><span id="videoVolumeLabel" aria-live="polite">35%</span></div><div class="video-backdrop" aria-hidden="true"></div>
 <div class="contours" aria-hidden="true"><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves"></g></svg><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves2"></g></svg></div><div class="redglow"></div><div class="grain"></div>
 <nav class="nav"><div class="shell nav-inner"><a class="logo" href="/" aria-label="NICE SV"><svg class="nv-survivors" viewBox="0 0 64 48" aria-hidden="true" fill="currentColor"><g><circle cx="14" cy="10" r="4"/><path d="M10 15h8l4 14-5 1-1-8-1 11 4 13h-5l-3-12-4 12H2l6-16-3-2z"/><circle cx="32" cy="6" r="5"/><path d="M27 12h10l5 17-5 2-3-12 1 15 5 12h-6l-4-12-3 12h-6l5-16-2-10-4 9-4-2z"/><circle cx="49" cy="11" r="4"/><path d="M45 16h8l5 14-4 2-4-10 2 12 5 12h-5l-5-12-2 12h-5l4-17-4-2z"/></g></svg><span>NICE <b>SV</b></span></a><div class="navlinks"><a href="#servidores">Servidores</a><a href="/custom-maps.html">Mapas Custom</a><a class="demo-nav-glow" href="/demos">Demos</a><a href="/galeria.html">Galería</a><a href="/bans.html">Baneos</a><a href="/faq.html">FAQ</a><a class="nav-vip-link" href="/vip.html">Rango VIP</a><a href="#administracion">Administración</a><a href="/autoexec.html">AUTOEXEC</a></div><div class="navstatus checking" id="navstatus"><i class="light" id="light"></i><span id="topstatus">CONSULTANDO</span></div></div></nav>
