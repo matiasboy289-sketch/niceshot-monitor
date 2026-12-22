@@ -139,6 +139,27 @@ footer{border-color:#25eaff55;color:#a7a6c9}
 @media(prefers-reduced-motion:reduce){.cyber-music-control.is-playing .cyber-music-bars i{animation:none}}
 </style>
 
+<style id="autoexec-atmosphere-volume">
+/* Fondo ambiental animado, con contraste estable para lectura */
+.bgfx{position:fixed;isolation:isolate;background-color:#040615!important;background-image:radial-gradient(ellipse at 14% 22%,#00eaff3b,transparent 36%),radial-gradient(ellipse at 86% 18%,#fa35d337,transparent 36%),radial-gradient(ellipse at 50% 92%,#7850ff35,transparent 43%),linear-gradient(135deg,#03040d,#090b20 48%,#03040d)!important;background-size:170% 170%!important;animation:niceNebulaFlow 24s ease-in-out infinite alternate}
+.bgfx:before{inset:-42%;filter:blur(2px);opacity:.9;background:radial-gradient(ellipse at 18% 38%,#00eaff30 0 5%,transparent 34%),radial-gradient(ellipse at 78% 54%,#ff35d02c 0 7%,transparent 38%),radial-gradient(ellipse at 53% 15%,#8a65ff25 0 6%,transparent 36%),repeating-linear-gradient(0deg,transparent 0 54px,#48eaff0b 55px,#48eaff0b 56px),repeating-linear-gradient(90deg,transparent 0 54px,#ff50d009 55px,#ff50d009 56px);animation:niceNebulaLayers 34s ease-in-out infinite alternate}
+.bgfx:after{opacity:.3;background:radial-gradient(2px 2px at 15% 25%,#fff 55%,transparent 100%),radial-gradient(1px 1px at 75% 18%,#b8faff 55%,transparent 100%),radial-gradient(2px 2px at 45% 70%,#fff 55%,transparent 100%),radial-gradient(1px 1px at 88% 82%,#ffd8fa 55%,transparent 100%),repeating-linear-gradient(0deg,#fff08 0 1px,transparent 1px 5px)}
+@keyframes niceNebulaFlow{0%{background-position:0% 40%}100%{background-position:100% 60%}}
+@keyframes niceNebulaLayers{0%{transform:translate3d(-2%,-1%,0) rotate(-2deg) scale(1)}100%{transform:translate3d(2%,2%,0) rotate(2deg) scale(1.08)}}
+/* Texto de secciones y paneles: blanco/celeste legible sobre fondos oscuros */
+.panel h2,.info h3,.step b,summary{color:#f7f8ff;text-shadow:0 1px 8px #000,0 0 12px #766dff35}
+.intro,.info p,.step p,details .detailbody,.lead{color:#d6d9ef}
+.section-kicker,.step em{color:#75f4ff;text-shadow:0 0 12px #00dfff66}
+.cyber-music h2{background:linear-gradient(90deg,#fff 0%,#8af7ff 48%,#ff9be9 100%);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 8px #000)}
+.cyber-volume{position:relative;z-index:2;grid-column:2;display:grid;gap:8px;padding:13px 16px;border:1px solid #45eaff70;border-radius:12px;background:linear-gradient(110deg,#08172beF,#1b102beF);box-shadow:inset 0 0 18px #00dfff0c,0 0 18px #00dfff12}
+.cyber-volume label{display:flex;justify-content:space-between;gap:12px;color:#bfefff;font-size:10px;font-weight:950;letter-spacing:1.4px}
+.cyber-volume output{color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 9px #00dfff88}
+.cyber-volume-row{display:flex;align-items:center;gap:10px;color:#80f5ff;font-weight:900}
+.cyber-volume input{width:100%;min-width:0;accent-color:#24eaff;cursor:pointer}
+.cyber-volume input:focus-visible{outline:2px solid #ff72df;outline-offset:4px;border-radius:6px}
+@media(max-width:720px){.cyber-volume{grid-column:1}.cyber-music-layout{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bgfx,.bgfx:before{animation:none!important}}
+</style>
 </head>
 <body>
 <nav class="nice-shared-topnav" aria-label="Navegación principal">
@@ -194,6 +215,14 @@ footer{border-color:#25eaff55;color:#a7a6c9}
       <span class="cyber-music-track"><b>ABBA</b><small id="autoexecMusicStatus">INICIANDO AUDIO…</small></span>
       <span class="cyber-music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
     </button>
+    <div class="cyber-volume" aria-label="Control de volumen de la música">
+      <label for="autoexecMusicVolume"><span>VOLUMEN</span><output id="autoexecMusicVolumeValue" for="autoexecMusicVolume">35%</output></label>
+      <div class="cyber-volume-row">
+        <span aria-hidden="true">−</span>
+        <input id="autoexecMusicVolume" type="range" min="0" max="100" value="35" step="1" aria-label="Volumen de la música">
+        <span aria-hidden="true">＋</span>
+      </div>
+    </div>
   </div>
   <audio id="autoexecMusic" src="https://niceshot-monitor.pages.dev/media/Lay%20All%20Your%20Love%20On%20Me.mp3" loop preload="auto"></audio>
 </section>
@@ -253,8 +282,18 @@ footer{border-color:#25eaff55;color:#a7a6c9}
  const button=document.getElementById('autoexecMusicToggle');
  const icon=document.getElementById('autoexecMusicIcon');
  const status=document.getElementById('autoexecMusicStatus');
- if(!audio||!button||!icon||!status)return;
+ const volume=document.getElementById('autoexecMusicVolume');
+ const volumeValue=document.getElementById('autoexecMusicVolumeValue');
+ if(!audio||!button||!icon||!status||!volume||!volumeValue)return;
  let attempted=false;
+ audio.volume=Number(volume.value)/100;
+ const paintVolume=()=>{
+   const value=Number(volume.value);
+   audio.volume=value/100;
+   volumeValue.value=value+'%';
+   volumeValue.textContent=value+'%';
+   volume.setAttribute('aria-valuetext',value+' por ciento');
+ };
  const paint=()=>{
    const playing=!audio.paused;
    button.classList.toggle('is-playing',playing);
@@ -267,6 +306,7 @@ footer{border-color:#25eaff55;color:#a7a6c9}
    const p=audio.play();
    if(p&&typeof p.then==='function')p.then(paint).catch(()=>{status.textContent='TOCA PARA INICIAR';paint()});
  };
+ volume.addEventListener('input',paintVolume);
  button.addEventListener('click',()=>{
    if(audio.paused)play();else audio.pause();
  });
@@ -276,6 +316,7 @@ footer{border-color:#25eaff55;color:#a7a6c9}
  document.addEventListener('pointerdown',()=>{
    if(!attempted&&audio.paused)play();
  },{once:true,capture:true});
+ paintVolume();
  play();
 })();
 </script>
