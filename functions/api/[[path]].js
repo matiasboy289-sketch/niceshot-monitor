@@ -688,7 +688,10 @@ async function statusResponse(context, origin, cfg) {
   let data;
   if (direct && !direct.monitor_delayed) {
     data = {...direct, source:"A2S"};
-    if (plugin?.map === direct.map && plugin.match_info) {\n      data.match_info = plugin.match_info;\n      if (plugin.active_mode) data.active_mode = plugin.active_mode;\n    }
+    if (plugin?.map === direct.map && plugin.match_info) {
+      data.match_info = plugin.match_info;
+      if (plugin.active_mode) data.active_mode = plugin.active_mode;
+    }
   } else if (plugin) {
     // SourceMod's MaxClients is not the same as public L4DToolZ capacity.
     // Preserve the reported engine value and use the externally measured capacity
