@@ -173,8 +173,9 @@ void SendReport()
     JsonEscape(gameMode, escapedMode, sizeof(escapedMode));
     ConVar matchCvar = FindConVar("confogl_match_name");
     if (matchCvar != null) matchCvar.GetString(matchName, sizeof(matchName));
-    JsonEscape(matchName, escapedMatch, sizeof(escapedMatch));
     g_cMode.GetString(modeOverride, sizeof(modeOverride));
+    if (modeOverride[0]) strcopy(matchName, sizeof(matchName), modeOverride);
+    JsonEscape(matchName, escapedMatch, sizeof(escapedMatch));
     JsonEscape(modeOverride, escapedOverride, sizeof(escapedOverride));
     int survivors = 0, infected = 0, spectators = 0;
     for (int i = 1; i <= MaxClients; i++)
