@@ -55,7 +55,7 @@ function detectActiveMode(info = {}) {
   ];
   for (const [label, category, pattern] of rules) {
     if (pattern.test(sourceText)) {
-      return { label, category, source: config ? "config" : "legacy", raw: explicit || config };
+      return { label, category, source: config ? "config" : "legacy", raw: config || explicit };
     }
   }
   const base = normalizeModeText(gameMode).replace(/\s/g, "");
