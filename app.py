@@ -4,8 +4,25 @@ import xml.etree.ElementTree as ET
 import re
 import html
 from urllib.parse import urlparse
-from flask import Flask, jsonify, send_from_directory, Response
+from flask import Flask, jsonify, send_from_directory, Response, request
 app=Flask(__name__,static_folder='static',static_url_path='')
+
+# Cloudflare Pages hosts the UI; Render hosts this Flask API.
+# Explicit CORS is required because the browser calls the API cross-origin.
+@app.after_request
+def add_cors_headers(response):
+    origin = request.headers.get('Origin', '')
+    allowed = origin in {
+        'https://niceshot-monitor.pages.dev',
+        'https://niceshot-7fp.pages.dev',
+    } or (origin.startswith('https://') and origin.endswith('.niceshot-monitor.pages.dev'))
+    if allowed:
+        response.headers['Access-Control-Allow-Origin'] = origin
+        response.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
+        response.headers['Access-Control-Allow-Headers'] = 'Content-Type, X-NiceSV-Token'
+        response.headers['Access-Control-Max-Age'] = '86400'
+        response.headers.add('Vary', 'Origin')
+    return response
 HOST=os.getenv('L4D2_HOST','38.7.197.74')
 PORT=int(os.getenv('L4D2_PORT','25579'))
 cache={'at':0,'data':None,'last_success':0,'failures':0}
