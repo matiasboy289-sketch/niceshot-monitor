@@ -55,7 +55,7 @@ function detectActiveMode(info = {}) {
   ];
   for (const [label, category, pattern] of rules) {
     if (pattern.test(sourceText)) {
-      return { label, category, source: explicit ? "override" : "config", raw: explicit || config };
+      return { label, category, source: config ? "config" : "legacy", raw: explicit || config };
     }
   }
   const base = normalizeModeText(gameMode).replace(/\s/g, "");
@@ -69,22 +69,21 @@ function detectActiveMode(info = {}) {
     teamscavenge: ["Team Scavenge", "Versus"],
     teamversus: ["Team Versus", "Versus"]
   };
-  const fallback = generic[base];
-  if (fallback) {
-    return { label: fallback[0], category: fallback[1], source: "mp_gamemode", raw: gameMode };
-  }
-
-  // Preserve every other named config instead of dropping custom modes.
+  // A named config is more specific than the base mp_gamemode.
+  // Show unknown/custom config folder names too, so new modes do not disappear.
   if (config || explicit) {
-    const rawName = String(config || explicit).replace(/\\\\/g, "/").split("/").pop()
-      .replace(/\\.cfg$/i, "").replace(/[_-]+/g, " ").replace(/\\s+/g, " ").trim();
-    const label = rawName.replace(/\\b[a-z]/g, (letter) => letter.toUpperCase());
+    const rawName = String(config || explicit).replace(/\\/g, "/").split("/").pop()
+      .replace(/\.cfg$/i, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+    const label = rawName.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
     const category = /coop|campaign|survival/i.test(gameMode) ? "Cooperativo"
       : /versus|scavenge/i.test(gameMode) ? "Versus competitivo" : "Modo personalizado";
     return { label: label || "Modo personalizado", category, source: "config", raw: config || explicit };
   }
 
-  return { label: "Modo sin identificar", category: "Pendiente de identificar", source: "none", raw: gameMode };
+  const fallback = generic[base];
+  return fallback
+    ? { label: fallback[0], category: fallback[1], source: "mp_gamemode", raw: gameMode }
+    : { label: "Modo sin identificar", category: "Pendiente de identificar", source: "none", raw: gameMode };
 }
 
 const steamValid = (value) => /^STEAM_[01]:[01]:[0-9]{1,16}$/.test(value);
