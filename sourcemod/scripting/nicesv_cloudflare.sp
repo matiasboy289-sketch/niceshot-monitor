@@ -15,10 +15,16 @@
 native bool L4D_HasMapStarted();
 native int L4D2Direct_GetVSCampaignScore(int teamNumber);
 
+// Optional Confogl/Competitive Rework natives expose the active cfgogl folder.
+native bool LGO_IsMatchModeLoaded();
+native void LGO_GetConfigName(char[] configName, int maxlen);
+
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)
 {
     MarkNativeAsOptional("L4D_HasMapStarted");
     MarkNativeAsOptional("L4D2Direct_GetVSCampaignScore");
+    MarkNativeAsOptional("LGO_IsMatchModeLoaded");
+    MarkNativeAsOptional("LGO_GetConfigName");
     return APLRes_Success;
 }
 
@@ -36,7 +42,6 @@ ConVar g_cURL;
 ConVar g_cToken;
 ConVar g_cInterval;
 ConVar g_cServer;
-ConVar g_cMode;
 Handle g_hTimer = null;
 Handle g_hRequest = null;
 float g_fSent = 0.0;
@@ -44,7 +49,9 @@ float g_fSent = 0.0;
 public void OnPluginStart()
 {
     g_cServer = CreateConVar("nicesv_cf_server", "nice", "Status identity: nice or cherry", FCVAR_PROTECTED);
-    g_cMode = CreateConVar("nicesv_cf_mode", "", "Optional explicit mode label when the active config name does not identify it", FCVAR_NOTIFY);
+    // Legacy compatibility: old cfg files may still contain this ConVar.
+    // It is ignored; the active mode is detected automatically.
+    CreateConVar("nicesv_cf_mode", "", "Deprecated and ignored; active mode is detected automatically", FCVAR_DONTRECORD);
     g_cEnable = CreateConVar("nicesv_cf_enable", "0", "Enable Cloudflare monitor reporting", FCVAR_NOTIFY, true, 0.0, true, 1.0);
     g_cURL = CreateConVar("nicesv_cf_url", "https://niceshot-api.matiasboy289.workers.dev/api/status/ingest", "Cloudflare Worker status ingest endpoint", FCVAR_PROTECTED);
     g_cToken = CreateConVar("nicesv_cf_token", "", "Shared secret; configure locally, never commit", FCVAR_PROTECTED);
@@ -134,6 +141,73 @@ void JsonEscape(const char[] input, char[] output, int maxlen)
     output[idx] = '\0';
 }
 
+
+/**
+ * Detect the active match configuration without changing any server setting.
+ * Confogl exposes the active cfgogl folder name through LGO_GetConfigName.
+ * Standalone custom modes use their dedicated plugin filename when available.
+ */
+void DetectActiveConfig(char[] output, int maxlen, const char[] gameMode)
+{
+    output[0] = '\0';
+
+    if (GetFeatureStatus(FeatureType_Native, "LGO_IsMatchModeLoaded") == FeatureStatus_Available
+        && GetFeatureStatus(FeatureType_Native, "LGO_GetConfigName") == FeatureStatus_Available
+        && LGO_IsMatchModeLoaded())
+    {
+        LGO_GetConfigName(output, maxlen);
+        if (output[0] != '\0') return;
+    }
+
+    // Older Confogl compatibility fallback.
+    ConVar matchCvar = FindConVar("confogl_match_name");
+    if (matchCvar != null)
+    {
+        matchCvar.GetString(output, maxlen);
+        if (output[0] != '\0') return;
+    }
+
+    // Identify standalone custom modes by their own plugin names.
+    Handle iterator = GetPluginIterator();
+    while (MorePlugins(iterator))
+    {
+        Handle plugin = ReadPlugin(iterator);
+        if (plugin == null) continue;
+
+        char filename[PLATFORM_MAX_PATH];
+        GetPluginFilename(plugin, filename, sizeof(filename));
+
+        if (StrContains(filename, "gauntlet", false) != -1)
+        {
+            strcopy(output, maxlen, "Gauntlet");
+            break;
+        }
+        if (StrContains(filename, "tankrun", false) != -1
+            || StrContains(filename, "tank_run", false) != -1
+            || StrContains(filename, "tank-run", false) != -1)
+        {
+            strcopy(output, maxlen, "Tank Run");
+            break;
+        }
+        if (StrContains(filename, "multicoop", false) != -1
+            || StrContains(filename, "multi_coop", false) != -1)
+        {
+            strcopy(output, maxlen, "MultiCOOP 8");
+            break;
+        }
+    }
+    delete iterator;
+
+    // MultiCOOP can expose its player count through survivor_limit.
+    // This is read-only: the monitor never changes the game configuration.
+    if (!output[0] && (StrEqual(gameMode, "coop", false) || StrEqual(gameMode, "campaign", false)))
+    {
+        ConVar survivorLimit = FindConVar("survivor_limit");
+        if (survivorLimit != null && survivorLimit.IntValue >= 8)
+            strcopy(output, maxlen, "MultiCOOP 8");
+    }
+}
+
 void SendReport()
 {
     if (!g_cEnable.BoolValue) return;
@@ -161,7 +235,7 @@ void SendReport()
     JsonEscape(map, escapedMap, sizeof(escapedMap));
     strcopy(game, sizeof(game), "Left 4 Dead 2");
 
-    char server[16], gameMode[64], escapedMode[128], matchName[80], escapedMatch[160], modeOverride[80], escapedOverride[160];
+    char server[16], gameMode[64], escapedMode[128], matchName[80], escapedMatch[160];
     g_cServer.GetString(server, sizeof(server));
     if (!StrEqual(server, "nice") && !StrEqual(server, "cherry"))
     {
@@ -171,12 +245,8 @@ void SendReport()
     ConVar modeCvar = FindConVar("mp_gamemode");
     if (modeCvar != null) modeCvar.GetString(gameMode, sizeof(gameMode));
     JsonEscape(gameMode, escapedMode, sizeof(escapedMode));
-    ConVar matchCvar = FindConVar("confogl_match_name");
-    if (matchCvar != null) matchCvar.GetString(matchName, sizeof(matchName));
-    g_cMode.GetString(modeOverride, sizeof(modeOverride));
-    if (modeOverride[0]) strcopy(matchName, sizeof(matchName), modeOverride);
+    DetectActiveConfig(matchName, sizeof(matchName), gameMode);
     JsonEscape(matchName, escapedMatch, sizeof(escapedMatch));
-    JsonEscape(modeOverride, escapedOverride, sizeof(escapedOverride));
     int survivors = 0, infected = 0, spectators = 0;
     for (int i = 1; i <= MaxClients; i++)
     {
@@ -243,8 +313,8 @@ void SendReport()
         }
     }
     char details[1000];
-    FormatEx(details, sizeof(details), "],\"server\":\"%s\",\"match_info\":{\"game_mode\":\"%s\",\"config\":\"%s\",\"mode\":\"%s\",\"survivors\":%d,\"infected\":%d,\"spectators\":%d%s}}",
-        server, escapedMode, escapedMatch, escapedOverride, survivors, infected, spectators, tvFields);
+    FormatEx(details, sizeof(details), "],\"server\":\"%s\",\"match_info\":{\"game_mode\":\"%s\",\"config\":\"%s\",\"survivors\":%d,\"infected\":%d,\"spectators\":%d%s}}",
+        server, escapedMode, escapedMatch, survivors, infected, spectators, tvFields);
     StrCat(body, sizeof(body), details);
     // Replace the placeholder fields without rebuilding the player list.
     char prefix[512], replacement[512];
