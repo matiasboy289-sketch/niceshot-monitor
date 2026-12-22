@@ -6,5 +6,10 @@ nicesv_cf_url "https://niceshot-api.matiasboy289.workers.dev/api/status/ingest"
 nicesv_cf_token ""
 nicesv_cf_interval "20.0"
 
+// Optional exact mode name for custom modes if confogl_match_name is empty.
+// Set in the active mode config, e.g. nicesv_cf_mode "Gauntlet".
+// Supported labels: ZoneMod, NextMod, VanillaT2, VanillaMax, SuperVanilla, Tank Run, MultiCOOP 8, Gauntlet.
+nicesv_cf_mode ""
+
 // Use "nice" on NICE SV; "cherry" on Cherry Clubs. Never share the token publicly.
 nicesv_cf_server "nice"
