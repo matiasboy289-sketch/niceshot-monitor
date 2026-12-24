@@ -568,7 +568,8 @@ async function newSteamProfile(id, context) {
 // Verified public addresses only. The monitor must not query arbitrary hosts.
 const STATUS_SERVERS = {
   nice: { port: 25579, path: "/api/status", configuredSlots: 30 },
-  cherry: { port: 27078, path: "/api/status/cherryclubs", configuredSlots: 30 }
+  cherry: { port: 27078, path: "/api/status/cherryclubs", configuredSlots: 30 },
+  green: { host: "151.242.242.68", port: 19587, path: "/api/status/green", configuredSlots: 30 }
 };
 const STATUS_HOST = "38.7.197.74";
 
@@ -582,8 +583,10 @@ async function readStatusJSON(url, timeout) {
 // The public catalogue is a backup (its scanner may be a few minutes behind).
 // Cache each fixed-address lookup to avoid unnecessary third-party requests.
 async function catalogueStatus(context, cfg) {
-  const address = STATUS_HOST + ":" + cfg.port;
-  const url = "https://api.moddingcommunity.com/api/app/v1/servers/lookup?host=" + STATUS_HOST + "&port=" + cfg.port;
+  const host = cfg.host || STATUS_HOST;
+  const address = host + ":" + cfg.port;
+  const host = cfg.host || STATUS_HOST;
+  const url = "https://api.moddingcommunity.com/api/app/v1/servers/lookup?host=" + host + "&port=" + cfg.port;
   let cached;
   try { cached = await caches.default.match(url); } catch {}
   if (cached) {
@@ -591,7 +594,7 @@ async function catalogueStatus(context, cfg) {
   }
   const body = await readStatusJSON(url, 5500);
   const item = body?.data?.servers?.find?.(x => x?.app?.url === "l4d2" &&
-    x?.server?.host === STATUS_HOST && x.server.port === cfg.port);
+    x?.server?.host === host && x.server.port === cfg.port);
   const s = item?.server;
   if (!s || s.online !== true || !Number.isInteger(s.curUsers) ||
       !Number.isInteger(s.maxUsers) || s.maxUsers < 1 || s.curUsers < 0 ||
@@ -670,12 +673,12 @@ function validStatus(data, address) {
 }
 
 async function statusResponse(context, origin, cfg) {
-  const address = STATUS_HOST + ":" + cfg.port;
+  const address = (cfg.host || STATUS_HOST) + ":" + cfg.port;
   const [a2s, rawPlugin, catalogue, rosterBackup] = await Promise.all([
     readStatusJSON("https://niceshot-monitor.onrender.com" + cfg.path, 8500),
     readStatusJSON(origin + cfg.path, 5500),
     catalogueStatus(context, cfg),
-    cherryRosterStatus(context, cfg)
+    cfg.port === 27078 ? cherryRosterStatus(context, cfg) : Promise.resolve(null)
   ]);
   const plugin = validStatus(rawPlugin, address) &&
     Number.isFinite(rawPlugin.received_at) &&
@@ -761,6 +764,9 @@ export async function onRequest(context) {
   }
   if (context.request.method === "GET" && from.pathname === "/api/status/cherryclubs") {
     return statusResponse(context, origin, STATUS_SERVERS.cherry);
+  }
+  if (context.request.method === "GET" && from.pathname === "/api/status/green") {
+    return statusResponse(context, origin, STATUS_SERVERS.green);
   }
 
   // STEAM AVATAR REDIRECT
