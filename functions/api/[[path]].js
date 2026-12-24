@@ -585,7 +585,6 @@ async function readStatusJSON(url, timeout) {
 async function catalogueStatus(context, cfg) {
   const host = cfg.host || STATUS_HOST;
   const address = host + ":" + cfg.port;
-  const host = cfg.host || STATUS_HOST;
   const url = "https://api.moddingcommunity.com/api/app/v1/servers/lookup?host=" + host + "&port=" + cfg.port;
   let cached;
   try { cached = await caches.default.match(url); } catch {}
