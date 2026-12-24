@@ -1126,7 +1126,133 @@ html body nav.nav .navlinks>a:hover{filter:brightness(1.55) saturate(1.5)!import
   background:linear-gradient(135deg,#20a9ed,#176acb)!important;
 }
 </style>
-<style id="nice-green-server">html body #servidores .server-comparison{grid-template-columns:repeat(2,minmax(0,1fr))}html body #servidores .green-grid{display:block;grid-column:1/-1;width:100%;justify-self:stretch}html body #servidores .green-grid{--server-accent:#55f59a;--server-border:#35d98299;background:linear-gradient(145deg,#103c2880,#071b1270)}html body #servidores .green-grid .cover{background:linear-gradient(145deg,#14532d,#071b12 75%);border-color:#35d98299!important}html body #servidores .green-grid :is(.stat,.active-mode){background:linear-gradient(145deg,#123c29e0,#071b11e8)!important;border-color:#35d98299!important}html body #servidores .green-grid :is(.nv-icon,.server-header h3,.stat strong,.map-overlay small,.tick-pill){color:#75f5ad!important}html body #servidores .green-grid .btn.primary{background:linear-gradient(135deg,#08783e,#19b765)!important;color:#fff!important;border-color:#65f0a2!important}html body #servidores .green-grid .btn{border-color:#35d98299!important}html body #servidores .green-grid .progress>div{background:linear-gradient(90deg,#08783e,#65f0a2)!important}html body #servidores .green-grid .nv-brand{background:linear-gradient(145deg,#123c29,#071b11)!important;border-color:#35d98299!important}html body #servidores .green-roster{margin:12px 0;padding:10px;border:1px solid #35d98255;border-radius:8px;color:#b8f5d0;font-size:12px;line-height:1.7;min-height:18px;overflow-wrap:anywhere}html body #servidores .green-grid .server-header .status.live{color:#55f59a}html body #servidores .green-grid .server-header .status.down{color:#ff9c9c}@media(max-width:800px){html body #servidores .server-comparison{grid-template-columns:minmax(0,1fr)}html body #servidores .green-grid{width:100%}} html body #servidores .green-grid .tick-pill{color:#75f5ad!important;border-color:#35d98299!important;background:#123c29!important}html body #servidores .green-grid .tick-dot{background:#55f59a!important}html body #servidores .green-grid .violet-bars i{background:linear-gradient(0deg,#08783e,#75f5ad)!important;box-shadow:0 0 8px #35d98255!important}</style></head><body>
+<style id="nice-green-server">
+/* LOS INSOLENTES: paleta verde integral, aislada del resto de servidores. */
+html body #servidores .green-grid{
+  --server-accent:#55f59a;--server-border:#35d982b8;
+  display:block;grid-column:1/-1;width:100%;justify-self:stretch;
+  color:#d9ffea;border:1px solid #35d982b8!important;
+  background:linear-gradient(145deg,#103c28e8,#071b12e8)!important;
+  box-shadow:inset 0 0 28px #22c55e12,0 12px 30px #0005!important;
+}
+html body #servidores .green-grid .server-column-heading{
+  color:#75f5ad!important;border-color:#35d98299!important;
+}
+html body #servidores .green-grid .panel{
+  background:linear-gradient(145deg,#0d2c1eeF,#07180fee)!important;
+  border:1px solid #35d98288!important;
+  box-shadow:inset 0 0 22px #22c55e0d,0 8px 22px #0005!important;
+}
+html body #servidores .green-grid .cover{
+  background:linear-gradient(145deg,#14532d,#071b12 75%)!important;
+  border:1px solid #35d982aa!important;
+}
+html body #servidores .green-grid .cover-topline,
+html body #servidores .green-grid .map-overlay{
+  color:#c9ffdf!important;
+}
+html body #servidores .green-grid .map-overlay small,
+html body #servidores .green-grid .map-overlay h3,
+html body #servidores .green-grid .server-header h3,
+html body #servidores .green-grid .nv-icon,
+html body #servidores .green-grid .stat strong,
+html body #servidores .green-grid .tick-pill,
+html body #servidores .green-grid .nv-brand,
+html body #servidores .green-grid .nv-brand span{
+  color:#75f5ad!important;
+}
+html body #servidores .green-grid .server-header .status,
+html body #servidores .green-grid .server-header .status.live,
+html body #servidores .green-grid .server-header .status.down{
+  color:#55f59a!important;
+}
+html body #servidores .green-grid .server-subline .meta,
+html body #servidores .green-grid .stat label,
+html body #servidores .green-grid .sub,
+html body #servidores .green-grid .violet-note{
+  color:#a9eac4!important;
+}
+html body #servidores .green-grid :is(.stat,.active-mode,.nv-params,.violet-tick,.player-details,.player-details summary,.player-details .panel-body,.player-list,.green-roster){
+  background:linear-gradient(145deg,#123c29e8,#071b11ee)!important;
+  border-color:#35d98299!important;
+  color:#d9ffea!important;
+  box-shadow:inset 0 0 18px #22c55e0c!important;
+}
+html body #servidores .green-grid .active-mode{
+  border:1px solid #35d98299!important;
+}
+html body #servidores .green-grid .active-mode span,
+html body #servidores .green-grid .active-mode strong{
+  color:#75f5ad!important;
+}
+html body #servidores .green-grid .nv-params h3,
+html body #servidores .green-grid .nv-params i,
+html body #servidores .green-grid .violet-tick small,
+html body #servidores .green-grid .violet-tick strong,
+html body #servidores .green-grid .player-details summary,
+html body #servidores .green-grid .player-details summary span{
+  color:#75f5ad!important;
+}
+html body #servidores .green-grid .nv-brand{
+  background:linear-gradient(145deg,#123c29,#071b11)!important;
+  border:1px solid #35d98299!important;
+}
+html body #servidores .green-grid .btn{
+  color:#baffd5!important;
+  background:linear-gradient(135deg,#103c28,#0b281a)!important;
+  border:1px solid #35d98299!important;
+}
+html body #servidores .green-grid .btn.primary{
+  color:#fff!important;
+  background:linear-gradient(135deg,#08783e,#19b765)!important;
+  border-color:#65f0a2!important;
+}
+html body #servidores .green-grid .btn:hover{
+  border-color:#75f5ad!important;
+  box-shadow:0 0 18px #35d98233!important;
+}
+html body #servidores .green-grid .progress{
+  background:#092416!important;border-color:#35d98266!important;
+}
+html body #servidores .green-grid .progress>div,
+html body #servidores .green-grid #greenFill{
+  background:linear-gradient(90deg,#08783e,#65f0a2)!important;
+}
+html body #servidores .green-grid .tick-pill{
+  color:#75f5ad!important;border:1px solid #35d98299!important;
+  background:#123c29!important;
+}
+html body #servidores .green-grid .tick-dot{
+  background:#55f59a!important;box-shadow:0 0 9px #55f59a99!important;
+}
+html body #servidores .green-grid .violet-bars i{
+  background:linear-gradient(0deg,#08783e,#75f5ad)!important;
+  box-shadow:0 0 8px #35d98255!important;
+}
+html body #servidores .green-grid .player-details summary{
+  border-color:#35d98288!important;
+}
+html body #servidores .green-grid .player-details .player,
+html body #servidores .green-grid .player-details .player span,
+html body #servidores .green-grid .player-details .player small{
+  color:#c9ffdf!important;border-color:#35d98244!important;
+}
+html body #servidores .green-grid .server-demos-link{
+  color:#75f5ad!important;
+}
+html body #servidores .green-grid .monitor-pulse{
+  background:#55f59a!important;box-shadow:0 0 9px #55f59a99!important;
+}
+html body #servidores .green-grid .green-roster{
+  margin:12px 0;padding:10px;border:1px solid #35d98266!important;
+  border-radius:8px;color:#b8f5d0!important;font-size:12px;
+  line-height:1.7;min-height:18px;overflow-wrap:anywhere;
+}
+@media(max-width:800px){
+  html body #servidores .server-comparison{grid-template-columns:minmax(0,1fr)}
+  html body #servidores .green-grid{width:100%}
+}
+</style></head><body>
 <div id="billIntro" role="dialog" aria-modal="true" aria-label="Introducción NICE SV" hidden><video id="billIntroVideo" playsinline preload="auto"></video><div class="bill-opening-mark" aria-hidden="true"><span>NICE</span><b>SV</b></div><div class="bill-top"><div><div class="bill-brand"><span>NICE</span><b>SV</b></div><small>LEFT 4 DEAD 2 · COMPETITIVE COMMUNITY</small></div><div class="bill-edition">THE SACRIFICE<small>En memoria de Bill</small></div></div><button id="billIntroStart" hidden>▶ Ver la introducción<small>Con sonido · 35%</small></button><div class="bill-corner-controls" role="group" aria-label="Controles de introducción"><button id="billSound" type="button" aria-label="Silenciar introducción" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="billSoundIcon" d="M11 5L6 9H3v6h3l5 4z M15 9a4 4 0 0 1 0 6 M18 6a8 8 0 0 1 0 12"/></svg><span class="bill-sound-label">Silenciar</span></button><button id="billIntroSkip" type="button">Omitir intro <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div></div>
 <video class="hero-video" id="backgroundVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="/media/nicesv-intro-con-sonido.mp4" type="video/mp4"></video><div class="video-audio-controls" role="group" aria-label="Volumen de la música del video"><button type="button" id="videoMute" aria-label="Activar sonido del video" title="Activar sonido">🔇 Activar sonido</button><button type="button" id="videoVolDown" aria-label="Bajar volumen" title="Bajar volumen">−</button><input type="range" id="videoVolume" min="0" max="100" value="35" step="5" aria-label="Volumen del video"><button type="button" id="videoVolUp" aria-label="Subir volumen" title="Subir volumen">+</button><span id="videoVolumeLabel" aria-live="polite">35%</span></div><div class="video-backdrop" aria-hidden="true"></div>
 <div class="contours" aria-hidden="true"><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves"></g></svg><svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice"><g id="waves2"></g></svg></div><div class="redglow"></div><div class="grain"></div>
