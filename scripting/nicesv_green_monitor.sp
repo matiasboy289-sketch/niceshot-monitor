@@ -164,7 +164,7 @@ void DetectMode(char[] output, int maxlen)
         return;
 
     // Read common competitive-config identifiers when present.
-    static const char[] identifiers[][] =
+    static const char identifiers[][] =
     {
         "confogl_version",
         "confogl_config",
@@ -195,13 +195,13 @@ void DetectMode(char[] output, int maxlen)
     }
 
     // Detect recognizable mode markers exposed by some custom plugins/configs.
-    static const char[] markers[][] =
+    static const char markers[][] =
     {
         "tankrun", "tank_run", "vanillat2", "vanilla_t2", "vanillamax",
         "vanilla_max", "supervanilla", "super_vanilla", "zonemod",
         "promod", "nextmod", "gauntlet", "multicoop", "multislots"
     };
-    static const char[] labels[][] =
+    static const char labels[][] =
     {
         "Tank Run", "Tank Run", "VanillaT2", "VanillaT2", "VanillaMax",
         "VanillaMax", "SuperVanilla", "SuperVanilla", "ZoneMod",
