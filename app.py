@@ -516,7 +516,7 @@ def green_status():
         report_at=green_report.get('at',0)
         if report and time.time()-report_at<=180 and result.get('online') and report.get('map')==result.get('map'):
             result.update(active_mode=report['active_mode'],match_info=report['match_info'],
-                          mode_received_at=report['received_at'],mode_source='SourceMod')
+                          received_at=report['received_at'],mode_received_at=report['received_at'],mode_source='SourceMod')
         elif report and time.time()-report_at>180:
             result.pop('active_mode',None)
             result.pop('match_info',None)
