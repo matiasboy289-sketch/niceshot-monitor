@@ -257,6 +257,57 @@ h1{font-size:clamp(44px,8vw,88px);line-height:.93;letter-spacing:-.075em;margin:
  .map-reel-item.is-center .map-reel-label{min-height:60px!important;padding:25px 7px 9px!important;font-size:11px!important}
 }
 
+
+/* Resultado del sorteo: carátula arriba y nombre ordenado debajo */
+.map-victory{padding:18px!important}
+.map-victory-card{
+  width:min(88%,520px)!important;
+  min-height:0!important;
+  max-height:calc(100% - 24px);
+  padding:clamp(14px,2.2vw,22px)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:12px!important;
+  text-align:center!important;
+}
+.map-victory-art{
+  flex:0 0 auto!important;
+  width:clamp(105px,19vh,150px)!important;
+  height:auto!important;
+  aspect-ratio:2/3!important;
+  margin:0 auto!important;
+}
+.map-victory-copy{
+  width:100%!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  text-align:center!important;
+}
+.map-victory-kicker{line-height:1.4!important;text-align:center!important}
+.map-victory-copy strong{
+  width:100%!important;
+  margin:7px 0 9px!important;
+  font-size:clamp(20px,3vw,30px)!important;
+  line-height:1.12!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  text-align:center!important;
+}
+.map-victory-copy span{text-align:center!important;line-height:1.5!important}
+.map-victory-seal{justify-content:center!important;max-width:100%!important}
+@media(max-width:460px){
+  .map-victory{padding:10px!important}
+  .map-victory-card{width:min(94%,390px)!important;gap:9px!important;padding:12px!important}
+  .map-victory-art{width:clamp(88px,17vh,118px)!important}
+  .map-victory-copy strong{font-size:clamp(18px,5vw,23px)!important}
+  .map-victory-kicker{font-size:7px!important;letter-spacing:1.5px!important}
+  .map-victory-copy span{font-size:9px!important;letter-spacing:1px!important}
+}
+
 </style>
 </head>
 <body>
