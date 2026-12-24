@@ -494,7 +494,7 @@ def green_status_ingest():
         'name':str(payload.get('name') or 'Los Insolentes')[:128],
         'active_mode':{'label':mode},
         'match_info':{'config':mode,'mode':mode},
-        'received_at':time.time()
+        'received_at':int(time.time()*1000)
     }
     with green_report_lock:
         green_report.update(at=time.time(),data=report)
