@@ -71,6 +71,41 @@ h1{font-size:clamp(44px,8vw,88px);line-height:.93;letter-spacing:-.075em;margin:
 @media(max-width:460px){.map-victory{padding:9px}.map-victory-card{width:100%;min-height:150px;gap:11px;padding:12px}.map-victory-art{flex-basis:88px}.map-victory-copy strong{font-size:19px}.map-victory-kicker{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.map-victory.show,.map-victory.show .map-victory-card,.map-victory.show .map-victory-art,.map-victory.show .map-victory-rays{animation:none!important;opacity:1;transform:none}}
 
+
+/* Ruletas ampliadas: más presencia y carátulas legibles */
+.map-roulette-grid{gap:24px}
+.map-roulette-card{padding:24px}
+.map-wheel-stage{height:370px;border-radius:18px}
+.map-reel-viewport{inset:12px 0 48px}
+.map-reel-track{gap:16px;padding:10px 22px}
+.map-reel-item{flex-basis:clamp(112px,22%,164px);width:clamp(112px,22%,164px);border-radius:13px}
+.map-reel-item.is-center{flex-basis:clamp(138px,27%,198px);width:clamp(138px,27%,198px);transform:scale(1.06) rotateY(0)}
+.map-reel-label{font-size:clamp(10px,1vw,12px);padding:30px 9px 11px}
+.map-wheel-center-mark{padding:6px 12px;gap:8px}
+.map-wheel-center-mark span{font-size:14px}
+.map-wheel-center-mark small{font-size:8px}
+.map-wheel-pointer{width:42px;height:42px;font-size:17px}
+.map-wheel-overlay{left:18px;right:18px;bottom:12px}
+.map-wheel-overlay span{font-size:9px}
+.map-wheel-overlay strong{font-size:clamp(19px,2.3vw,27px)}
+.map-wheel-meta{margin:15px 2px;font-size:10px}
+.map-wheel-meta b{font-size:11px}
+.map-spin-btn{padding:17px;font-size:12px}
+.map-wheel-result{min-height:48px;padding:13px 15px;font-size:12px}
+@media(max-width:720px){
+ .map-roulette-card{padding:18px}
+ .map-wheel-stage{height:310px}
+ .map-reel-item{flex-basis:clamp(100px,25%,145px);width:clamp(100px,25%,145px)}
+ .map-reel-item.is-center{flex-basis:clamp(124px,31%,175px);width:clamp(124px,31%,175px)}
+ .map-wheel-overlay strong{font-size:20px}
+}
+@media(max-width:390px){
+ .map-wheel-stage{height:285px}
+ .map-reel-track{gap:10px;padding-inline:14px}
+ .map-reel-item{flex-basis:112px;width:112px}
+ .map-reel-item.is-center{flex-basis:132px;width:132px}
+}
+
 </style>
 </head>
 <body>
