@@ -462,6 +462,20 @@ def cherry_status():
         cherry_cache.update(at=time.time(),data=result)
         return jsonify(result)
 
+green_cache={'at':0,'data':None}
+green_lock=threading.Lock()
+@app.get('/api/status/green')
+def green_status():
+    with green_lock:
+        if green_cache['data'] is not None and time.time()-green_cache['at']<15:
+            return jsonify(green_cache['data'])
+        try:
+            result=fetch('151.242.242.68',19587)
+        except Exception:
+            result={'online':False,'address':'151.242.242.68:19587','error':'Sin respuesta A2S; no confirma que el servidor esté apagado.'}
+        green_cache.update(at=time.time(),data=result)
+        return jsonify(result)
+
 @app.get('/')
 def home():
     return send_from_directory('static','index.html')
