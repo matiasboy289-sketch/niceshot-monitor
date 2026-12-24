@@ -462,19 +462,66 @@ def cherry_status():
         cherry_cache.update(at=time.time(),data=result)
         return jsonify(result)
 
+# Los Insolentes: A2S provides live server/player data; SourceMod supplies the
+# active configuration name because A2S cannot identify custom game modes.
 green_cache={'at':0,'data':None}
 green_lock=threading.Lock()
+green_report={'at':0,'data':None}
+green_report_lock=threading.Lock()
+
+@app.post('/api/status/green/ingest')
+def green_status_ingest():
+    import hmac, json
+    token=os.getenv('NICESV_GREEN_INGEST_TOKEN','')
+    received=request.headers.get('X-NiceSV-Token','')
+    if not token:
+        return jsonify(error='NICESV_GREEN_INGEST_TOKEN no está configurado en Render'),503
+    if not hmac.compare_digest(received,token):
+        return jsonify(error='No autorizado'),401
+    if request.content_length is not None and request.content_length>8192:
+        return jsonify(error='Solicitud demasiado grande'),413
+    payload=request.get_json(silent=True)
+    if not isinstance(payload,dict):
+        return jsonify(error='JSON inválido'),400
+    if str(payload.get('server_id') or '')!='green' or str(payload.get('address') or '')!='151.242.242.68:19587':
+        return jsonify(error='Identidad de servidor inválida'),400
+    mapname=str(payload.get('map') or '').strip()
+    mode=str(payload.get('mode') or '').strip()[:80]
+    if not mapname or len(mapname)>128 or not mode:
+        return jsonify(error='Falta mapa o modo activo'),400
+    report={
+        'map':mapname,
+        'name':str(payload.get('name') or 'Los Insolentes')[:128],
+        'active_mode':{'label':mode},
+        'match_info':{'config':mode,'mode':mode},
+        'received_at':time.time()
+    }
+    with green_report_lock:
+        green_report.update(at=time.time(),data=report)
+    return jsonify(ok=True,server_id='green',received_at=report['received_at']),202
+
 @app.get('/api/status/green')
 def green_status():
     with green_lock:
         if green_cache['data'] is not None and time.time()-green_cache['at']<15:
-            return jsonify(green_cache['data'])
-        try:
-            result=fetch('151.242.242.68',19587)
-        except Exception:
-            result={'online':False,'address':'151.242.242.68:19587','error':'Sin respuesta A2S; no confirma que el servidor esté apagado.'}
-        green_cache.update(at=time.time(),data=result)
-        return jsonify(result)
+            result=dict(green_cache['data'])
+        else:
+            try:
+                result=fetch('151.242.242.68',19587)
+            except Exception:
+                result={'online':False,'address':'151.242.242.68:19587','error':'Sin respuesta A2S; no confirma que el servidor esté apagado.'}
+            green_cache.update(at=time.time(),data=result)
+    with green_report_lock:
+        report=green_report.get('data')
+        report_at=green_report.get('at',0)
+        if report and time.time()-report_at<=180 and result.get('online') and report.get('map')==result.get('map'):
+            result.update(active_mode=report['active_mode'],match_info=report['match_info'],
+                          mode_received_at=report['received_at'],mode_source='SourceMod')
+        elif report and time.time()-report_at>180:
+            result.pop('active_mode',None)
+            result.pop('match_info',None)
+            result['mode_stale']=True
+    return jsonify(result)
 
 @app.get('/')
 def home():
