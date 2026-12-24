@@ -167,7 +167,7 @@ footer{border-color:#25eaff55;color:#a7a6c9}
  <div class="nice-nav-items">
   <a data-section="servers" href="/#servidores">Servidores</a>
   <a data-section="maps" href="/custom-maps.html">Mapas Custom</a>
-  <a data-section="demos" href="/demos">Demos</a>
+  <a data-section="demos" href="/demos">Demos</a>\n  <a data-section="teams" href="/matchmaking.html">Equipos</a>
   <a data-section="gallery" href="/galeria.html">Galería</a>
   <a data-section="bans" href="/bans.html">Baneos</a>
   <a data-section="faq" href="/faq.html">FAQ</a>
@@ -273,7 +273,7 @@ footer{border-color:#25eaff55;color:#a7a6c9}
 </main>
 <footer class="wrap"><span>© 2026 NICE SHOT · LEFT 4 DEAD 2 COMMUNITY</span><span>PERSONAL CFG / L4D2</span></footer>
 <script>
-(()=>{const code=document.getElementById('cfgCode'),status=document.getElementById('fileStatus');let cfg='';async function load(){try{const r=await fetch('/autoexec-nice-shot.cfg',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);cfg=await r.text();code.textContent=cfg;status.textContent='ARCHIVO LISTO · '+cfg.split(/\r?\n/).length+' LÍNEAS'}catch(e){code.textContent='No se pudo cargar el archivo. Usa el botón de descarga.';status.textContent='NO DISPONIBLE'}}async function copy(btn){try{if(!cfg){const r=await fetch('/autoexec-nice-shot.cfg');if(!r.ok)throw Error();cfg=await r.text()}await navigator.clipboard.writeText(cfg);const old=btn.textContent;btn.textContent='✓ COPIADO';setTimeout(()=>btn.textContent=old,1800)}catch(e){btn.textContent='NO SE PUDO COPIAR';setTimeout(()=>btn.textContent='▣ COPIAR CÓDIGO',1800)}}load();document.getElementById('copyCode').addEventListener('click',e=>copy(e.currentTarget));document.getElementById('copyAll').addEventListener('click',e=>copy(e.currentTarget));})();
+(()=>{const code=document.getElementById('cfgCode'),status=document.getElementById('fileStatus');let cfg='';async function load(){try{const r=await fetch('/autoexec-nice-shot.cfg',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);cfg=await r.text();code.textContent=cfg;status.textContent='ARCHIVO LISTO · '+cfg.split(/\r?\.nice-shared-topnav [data-section="teams"]{color:#a4ff67!important;-webkit-text-fill-color:#a4ff67!important;text-shadow:0 0 2px #fff8,0 0 7px #a4ff67,0 0 16px #58e94a,0 0 28px #58e94a}\nn/).length+' LÍNEAS'}catch(e){code.textContent='No se pudo cargar el archivo. Usa el botón de descarga.';status.textContent='NO DISPONIBLE'}}async function copy(btn){try{if(!cfg){const r=await fetch('/autoexec-nice-shot.cfg');if(!r.ok)throw Error();cfg=await r.text()}await navigator.clipboard.writeText(cfg);const old=btn.textContent;btn.textContent='✓ COPIADO';setTimeout(()=>btn.textContent=old,1800)}catch(e){btn.textContent='NO SE PUDO COPIAR';setTimeout(()=>btn.textContent='▣ COPIAR CÓDIGO',1800)}}load();document.getElementById('copyCode').addEventListener('click',e=>copy(e.currentTarget));document.getElementById('copyAll').addEventListener('click',e=>copy(e.currentTarget));})();
 </script>
 
 <script id="autoexec-music-player">
