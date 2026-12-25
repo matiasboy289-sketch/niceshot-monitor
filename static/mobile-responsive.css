@@ -1,0 +1,68 @@
+/* NICE SV — responsive repair layer (desktop styles remain untouched) */
+*,*::before,*::after{box-sizing:border-box}
+html{width:100%;max-width:100%;overflow-x:clip}
+body{width:100%;max-width:100%;min-width:320px;overflow-x:clip}
+img,video,canvas,svg,iframe{max-width:100%}
+img,video{height:auto}
+button,input,select,textarea{max-width:100%;font:inherit}
+p,h1,h2,h3,h4,small,strong,a,span,code,pre{overflow-wrap:anywhere}
+main,section,header,footer,nav,article,aside,.shell,.wrap,.container{min-width:0;max-width:100%}
+[class*="grid"],[class*="columns"],.cards,.plans,.metrics,.stats{min-width:0}
+[class*="grid"]>* ,[class*="column"]>*{min-width:0}
+.tablewrap,.table-wrap,.config-scroll,.config-window{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:900px){
+  .nice-shared-topnav{width:100%;max-width:100%;flex-wrap:wrap}
+  .nice-nav-items{max-width:100%;flex-wrap:wrap}
+  .nav .nav-inner,.nav .navin,.navin,.nav-inner{width:100%;max-width:100%;flex-wrap:wrap}
+}
+@media(max-width:700px){
+  body{font-size:15px}
+  .shell,.wrap,.container{width:min(100% - 28px,100%);margin-inline:auto}
+  .nice-shared-topnav{align-items:flex-start!important;gap:10px!important;padding:10px 14px!important}
+  .nice-nav-brand,.brand,.logo{max-width:100%;min-width:0}
+  .nice-nav-items,.navlinks,.navlinks,.links{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;width:100%;min-width:0}
+  .nice-nav-items a,.navlinks a,.links a{min-width:0;justify-content:center;text-align:center;white-space:normal;overflow-wrap:anywhere;padding:9px 7px!important;font-size:clamp(10px,2.8vw,12px)!important;line-height:1.25}
+  .navstatus{max-width:100%;white-space:normal}
+  .hero,.page-head,.showcase,.faq-hero-card{min-width:0;max-width:100%;padding-inline:0}
+  .hero h1,.ns-content h1,.page-head h1{font-size:clamp(2rem,10vw,4rem)!important;line-height:.98;overflow-wrap:anywhere}
+  .hero p,.lead,.intro,.section-desc{max-width:100%;font-size:clamp(.9rem,3.7vw,1rem);line-height:1.55}
+  .actions,.buttons,.hero-action,.ns-hero-actions,.controls,.toolbar,.result-toolbar{display:flex;flex-wrap:wrap;gap:9px;max-width:100%}
+  .actions>* ,.buttons>* ,.hero-action>* ,.ns-hero-actions>*{min-width:0;flex:1 1 135px}
+  .btn,.button,.hero-btn,button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .section,.section-head,.heading,.panel,.panelhead,.panel-head{min-width:0;max-width:100%}
+  .section{padding-inline:0}
+  .section-head h2,.heading h2{font-size:clamp(1.45rem,6vw,2.3rem);line-height:1.08}
+  .server-comparison,.cards,.nice-grid,.cherry-grid,.green-grid,.feature-grid,.ecosystem,.node-grid,.nice-mode-grid,.nice-news-grid,.ops-grid,.intel-grid,.custom-preview-grid,.faq-home-grid,.admin-profiles,.vip-profiles,.motion-grid,.motion-stage,.command-grid,.support-lite,.zonemod-guide,.vip-contact-grid,.vip-grid,.plans,.benefits,.vip-benefits-grid,.cyber-music-layout,.music-layout,.grid,.metrics,.stats,.servergrid,.team-grid,.map-roulette-grid{grid-template-columns:minmax(0,1fr)!important}
+  .server-column,.servercard,.panel,.plan,.vip-member,.mode-catalog-card,.nice-mode,.eco-card,.eco-wide,.feature,.faq-home-card,.custom-preview-card,.command-card,.benefit,.benefit-card,.team-card,.map-roulette-card{min-width:0;max-width:100%}
+  .server-column,.servercard{width:100%}
+  .stats,.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .stat,.metric{min-width:0}
+  .mode-toolbar,.mode-tabs,.filters,.filter,.archive-range{display:flex;flex-wrap:wrap;gap:7px;max-width:100%}
+  .mode-tabs button,.filters button{flex:1 1 auto;min-width:0}
+  .mode-catalog-card img,.mode-catalog-card video,.custom-preview-card img{width:100%;max-width:100%;object-fit:cover}
+  .tablewrap{width:100%;overflow-x:auto}
+  table{min-width:560px}
+  .search,.text-field,input,select,textarea{width:100%;min-width:0}
+  .musicbar,.cyber-music,.vip-audio-bar,.video-audio-controls{max-width:calc(100vw - 24px);flex-wrap:wrap}
+  .footer{padding-inline:14px;overflow-wrap:anywhere}
+  .map-wheel-stage{max-width:100%;overflow:hidden}
+  .map-reel-viewport{max-width:100%}
+  .map-victory-card{max-width:100%;flex-wrap:wrap}
+  #niceSeason{max-width:min(190px,48vw);right:8px;bottom:12px;top:auto}
+}
+@media(max-width:420px){
+  .shell,.wrap,.container{width:calc(100% - 22px)}
+  .nice-nav-items,.navlinks,.links{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .stats,.metrics{grid-template-columns:minmax(0,1fr)!important}
+  .hero h1,.ns-content h1,.page-head h1{font-size:clamp(1.8rem,9.5vw,2.8rem)!important}
+  .panel,.plan,.mode-catalog-card,.map-roulette-card{padding:14px!important}
+  .map-wheel-stage{height:330px!important}
+  .map-reel-item{flex-basis:108px!important}
+  .map-victory-art{flex-basis:100%!important}
+  .map-victory-copy{min-width:0}
+  .map-victory-copy strong{font-size:clamp(18px,6vw,25px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html:focus-within{scroll-behavior:auto}
+  *,*::before,*::after{scroll-behavior:auto!important}
+}
