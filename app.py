@@ -523,6 +523,42 @@ def green_status():
             result['mode_stale']=True
     return jsonify(result)
 
+
+# Additional independently cached A2S monitors. A timeout is reported as
+# unavailable data, never as proof that the game server is powered off.
+_extra_status = {
+    'yellow': {'host': '38.7.222.78', 'port': 27833, 'address': '38.7.222.78:27833', 'cache': {'at': 0, 'data': None}, 'lock': threading.Lock()},
+    'purple': {'host': '104.234.7.144', 'port': 27062, 'address': '104.234.7.144:27062', 'cache': {'at': 0, 'data': None}, 'lock': threading.Lock()},
+}
+
+def _extra_server_status(server_id):
+    cfg = _extra_status[server_id]
+    with cfg['lock']:
+        cached = cfg['cache']
+        now = time.time()
+        if cached['data'] is not None and now - cached['at'] < 15:
+            return jsonify(cached['data'])
+        try:
+            result = fetch(cfg['host'], cfg['port'])
+            result['address'] = cfg['address']
+            result['source'] = 'A2S · LIVE'
+        except Exception as exc:
+            # Do not turn an A2S timeout into a definitive offline assertion.
+            result = {'online': False, 'address': cfg['address'],
+                      'error': 'Sin respuesta A2S; el estado no se puede confirmar.',
+                      'source': 'A2S · SIN RESPUESTA'}
+            app.logger.warning('A2S monitor %s (%s) failed: %s', server_id, cfg['address'], exc)
+        cached.update(at=now, data=result)
+        return jsonify(result)
+
+@app.get('/api/status/yellow')
+def yellow_status():
+    return _extra_server_status('yellow')
+
+@app.get('/api/status/purple')
+def purple_status():
+    return _extra_server_status('purple')
+
 @app.get('/')
 def home():
     return send_from_directory('static','index.html')
