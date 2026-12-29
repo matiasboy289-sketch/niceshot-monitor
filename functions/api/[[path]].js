@@ -571,7 +571,7 @@ const STATUS_SERVERS = {
   cherry: { port: 27078, path: "/api/status/cherryclubs", configuredSlots: 30 },
   green: { host: "151.242.242.68", port: 19587, path: "/api/status/green", configuredSlots: 30 },
   yellow: { host: "38.7.222.78", port: 27833, path: "/api/status/yellow", configuredSlots: 30 },
-  purple: { host: "104.234.7.144", port: 27062, path: "/api/status/purple", configuredSlots: 30 }
+  purple: { host: "38.7.197.74", port: 27018, path: "/api/status/purple", configuredSlots: 30 }
 };
 const STATUS_HOST = "38.7.197.74";
 
