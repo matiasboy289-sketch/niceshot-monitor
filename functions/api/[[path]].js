@@ -593,7 +593,7 @@ async function catalogueStatus(context, cfg) {
   if (cached) {
     try { return await cached.json(); } catch {}
   }
-  const body = await readStatusJSON(url, 5500);
+  const body = await readStatusJSON(url, 1200);
   const item = body?.data?.servers?.find?.(x => x?.app?.url === "l4d2" &&
     x?.server?.host === host && x.server.port === cfg.port);
   const s = item?.server;
@@ -676,8 +676,8 @@ function validStatus(data, address) {
 async function statusResponse(context, origin, cfg) {
   const address = (cfg.host || STATUS_HOST) + ":" + cfg.port;
   const [a2s, rawPlugin, catalogue, rosterBackup] = await Promise.all([
-    readStatusJSON("https://niceshot-monitor.onrender.com" + cfg.path, 8500),
-    readStatusJSON(origin + cfg.path, 5500),
+    readStatusJSON("https://niceshot-monitor.onrender.com" + cfg.path, 4500),
+    readStatusJSON(origin + cfg.path, 1200),
     catalogueStatus(context, cfg),
     cfg.port === 27078 ? cherryRosterStatus(context, cfg) : Promise.resolve(null)
   ]);
