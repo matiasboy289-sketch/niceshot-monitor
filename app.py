@@ -66,10 +66,10 @@ def fetch(host=HOST, port=PORT):
     result={'online':True,'name':name,'map':mapname,'game':game,'players':players,'max_players':maxplayers,'bots':bots,'address':f'{host}:{port}','player_list':[],'player_list_available':False}
     # A2S_PLAYER can be delayed or challenged independently of A2S_INFO.
     # Retry with a fresh UDP socket and log failures rather than hiding them.
-    for attempt in range(2):
+    for attempt in range(1):
         try:
             with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as player_sock:
-                player_sock.settimeout(3.5)
+                player_sock.settimeout(0.8)
                 addr=(host,port)
                 player_sock.sendto(b'\xff'*4+b'U\xff\xff\xff\xff',addr)
                 p=packet(player_sock)
@@ -503,7 +503,7 @@ def green_status_ingest():
 @app.get('/api/status/green')
 def green_status():
     with green_lock:
-        if green_cache['data'] is not None and time.time()-green_cache['at']<15:
+        if green_cache['data'] is not None and time.time()-green_cache['at']<5:
             result=dict(green_cache['data'])
         else:
             try:
@@ -527,7 +527,7 @@ def green_status():
 # Extra A2S monitors with SourceMod mode telemetry.
 _extra_status = {
     'yellow': {'host': '38.7.222.78', 'port': 27833, 'address': '38.7.222.78:27833', 'cache': {'at': 0, 'data': None}, 'lock': threading.Lock()},
-    'purple': {'host': '104.234.7.144', 'port': 27062, 'address': '104.234.7.144:27062', 'cache': {'at': 0, 'data': None}, 'lock': threading.Lock()},
+    'purple': {'host': '38.7.197.74', 'port': 27018, 'address': '38.7.197.74:27018', 'cache': {'at': 0, 'data': None}, 'lock': threading.Lock()},
 }
 _extra_reports = {key: {'at': 0, 'data': None} for key in _extra_status}
 _extra_reports_lock = threading.Lock()
@@ -537,7 +537,7 @@ def _extra_server_status(server_id):
     with cfg['lock']:
         cached = cfg['cache']
         now = time.time()
-        if cached['data'] is not None and now - cached['at'] < 15:
+        if cached['data'] is not None and now - cached['at'] < 5:
             result = dict(cached['data'])
         else:
             try:
