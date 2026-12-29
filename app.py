@@ -524,12 +524,13 @@ def green_status():
     return jsonify(result)
 
 
-# Additional independently cached A2S monitors. A timeout is reported as
-# unavailable data, never as proof that the game server is powered off.
+# Extra A2S monitors with SourceMod mode telemetry.
 _extra_status = {
     'yellow': {'host': '38.7.222.78', 'port': 27833, 'address': '38.7.222.78:27833', 'cache': {'at': 0, 'data': None}, 'lock': threading.Lock()},
     'purple': {'host': '104.234.7.144', 'port': 27062, 'address': '104.234.7.144:27062', 'cache': {'at': 0, 'data': None}, 'lock': threading.Lock()},
 }
+_extra_reports = {key: {'at': 0, 'data': None} for key in _extra_status}
+_extra_reports_lock = threading.Lock()
 
 def _extra_server_status(server_id):
     cfg = _extra_status[server_id]
@@ -537,19 +538,61 @@ def _extra_server_status(server_id):
         cached = cfg['cache']
         now = time.time()
         if cached['data'] is not None and now - cached['at'] < 15:
-            return jsonify(cached['data'])
-        try:
-            result = fetch(cfg['host'], cfg['port'])
-            result['address'] = cfg['address']
-            result['source'] = 'A2S · LIVE'
-        except Exception as exc:
-            # Do not turn an A2S timeout into a definitive offline assertion.
-            result = {'online': False, 'address': cfg['address'],
-                      'error': 'Sin respuesta A2S; el estado no se puede confirmar.',
-                      'source': 'A2S · SIN RESPUESTA'}
-            app.logger.warning('A2S monitor %s (%s) failed: %s', server_id, cfg['address'], exc)
-        cached.update(at=now, data=result)
-        return jsonify(result)
+            result = dict(cached['data'])
+        else:
+            try:
+                result = fetch(cfg['host'], cfg['port'])
+                result['address'] = cfg['address']
+                result['source'] = 'A2S · LIVE'
+            except Exception as exc:
+                result = {'online': False, 'address': cfg['address'],
+                          'error': 'Sin respuesta A2S; el estado no se puede confirmar.',
+                          'source': 'A2S · SIN RESPUESTA'}
+                app.logger.warning('A2S monitor %s (%s) failed: %s', server_id, cfg['address'], exc)
+            cached.update(at=now, data=dict(result))
+    with _extra_reports_lock:
+        report = _extra_reports[server_id].get('data')
+        report_at = _extra_reports[server_id].get('at', 0)
+        if (report and time.time() - report_at <= 180 and result.get('online')
+                and report.get('map') == result.get('map')):
+            result.update(active_mode={'label': report['mode']},
+                          match_info={'config': report['mode'], 'mode': report['mode']},
+                          mode_received_at=report.get('received_at'), mode_source='SourceMod')
+        elif report and time.time() - report_at > 180:
+            result['mode_stale'] = True
+    return jsonify(result)
+
+def _extra_ingest(server_id):
+    import hmac
+    token = os.getenv('NICESV_EXTRA_INGEST_TOKEN', '')
+    if not token:
+        return jsonify(error='NICESV_EXTRA_INGEST_TOKEN no está configurado'), 503
+    if not hmac.compare_digest(request.headers.get('X-NiceSV-Token', ''), token):
+        return jsonify(error='No autorizado'), 401
+    if request.content_length is not None and request.content_length > 4096:
+        return jsonify(error='Solicitud demasiado grande'), 413
+    payload = request.get_json(silent=True)
+    cfg = _extra_status[server_id]
+    if not isinstance(payload, dict):
+        return jsonify(error='JSON inválido'), 400
+    if str(payload.get('server_id') or '') != server_id or str(payload.get('address') or '') != cfg['address']:
+        return jsonify(error='Identidad de servidor inválida'), 400
+    mapname = str(payload.get('map') or '').strip()[:128]
+    mode = str(payload.get('mode') or '').strip()[:80]
+    if not mapname or not mode:
+        return jsonify(error='Falta mapa o modo activo'), 400
+    report = {'map': mapname, 'mode': mode, 'received_at': int(time.time() * 1000)}
+    with _extra_reports_lock:
+        _extra_reports[server_id] = {'at': time.time(), 'data': report}
+    return jsonify(ok=True, server_id=server_id, received_at=report['received_at']), 202
+
+@app.post('/api/status/yellow/ingest')
+def yellow_status_ingest():
+    return _extra_ingest('yellow')
+
+@app.post('/api/status/purple/ingest')
+def purple_status_ingest():
+    return _extra_ingest('purple')
 
 @app.get('/api/status/yellow')
 def yellow_status():
