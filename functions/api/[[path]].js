@@ -569,7 +569,9 @@ async function newSteamProfile(id, context) {
 const STATUS_SERVERS = {
   nice: { port: 25579, path: "/api/status", configuredSlots: 30 },
   cherry: { port: 27078, path: "/api/status/cherryclubs", configuredSlots: 30 },
-  green: { host: "151.242.242.68", port: 19587, path: "/api/status/green", configuredSlots: 30 }
+  green: { host: "151.242.242.68", port: 19587, path: "/api/status/green", configuredSlots: 30 },
+  yellow: { host: "38.7.222.78", port: 27833, path: "/api/status/yellow", configuredSlots: 30 },
+  purple: { host: "104.234.7.144", port: 27062, path: "/api/status/purple", configuredSlots: 30 }
 };
 const STATUS_HOST = "38.7.197.74";
 
@@ -766,6 +768,12 @@ export async function onRequest(context) {
   }
   if (context.request.method === "GET" && from.pathname === "/api/status/green") {
     return statusResponse(context, origin, STATUS_SERVERS.green);
+  }
+  if (context.request.method === "GET" && from.pathname === "/api/status/yellow") {
+    return statusResponse(context, origin, STATUS_SERVERS.yellow);
+  }
+  if (context.request.method === "GET" && from.pathname === "/api/status/purple") {
+    return statusResponse(context, origin, STATUS_SERVERS.purple);
   }
 
   // STEAM AVATAR REDIRECT
