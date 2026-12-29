@@ -472,7 +472,7 @@ green_report_lock=threading.Lock()
 @app.post('/api/status/green/ingest')
 def green_status_ingest():
     import hmac, json
-    token=os.getenv('NICESV_GREEN_INGEST_TOKEN','')
+    token=os.getenv('NICESV_GREEN_INGEST_TOKEN') or os.getenv('NICESV_INGEST_TOKEN','')
     received=request.headers.get('X-NiceSV-Token','')
     if not token:
         return jsonify(error='NICESV_GREEN_INGEST_TOKEN no está configurado en Render'),503
